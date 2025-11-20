@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai PetCare</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main>
+        <div class="heading">
+            <img src="logo.png" alt="Ai PetCare Logo" class="logo">
+            <h1>Ai PetCare</h1>
+            <h2>The future of pet health is smart, instant, and personalized.</h2>
+        </div>
+
+        <div class="home">
+            <div class="feature chatbot">
+                <a href="chatbot.html">
+                    <img src="brain.png" alt="chatbot" class="feature-image">
+                    <h3>AI Symptom Checker & Triage</h3>
+                    <p>Get instant triage levels and potential conditions based on your pet's symptoms with our advanced AI medical database.</p>
+                </a>
+            </div>
+            
+            <div class="feature visual" id="visual-symptom-analysis">
+                <a href="#"> 
+                    <img src="camera.png" alt="visual" class="feature-image">
+                    <h3>Visual Symptom Analysis</h3>
+                    <p>Use your phone's camera to analyze ears, eyes, skin, and wounds for abnormalities with computer vision technology.</p>
+                </a>
+            </div>
+            
+            <div class="feature analysis">
+                <a href="graph.html">
+                    <img src="graph.png" alt="graph" class="feature-image">
+                    <h3>Behavioral Analysis</h3>
+                    <p>Track activity, rest patterns, and vocalizations to detect early signs of pain, anxiety, or illness.</p>
+                </a>
+            </div>
+            <div class="feature diet">
+                <a href="diet.html">
+                    <img src="diet.png" alt="diet" class="feature-image">
+                    <h3>Diet & Nutrition Tracker</h3>
+                    <p>Log food, treats, and water intake with calorie counting and personalized recommendations.</p>
+                </a>
+            </div>
+            <div class="feature belt">
+                <a href="belt.html">
+                    <img src="tracker.png" alt="belt" class="feature-image">
+                    <h3>Wearable Integration</h3>
+                    <p>Sync with GPS trackers and activity monitors for a complete picture of your pet's health.</p>
+                </a>
+            </div>
+            <div class="feature video">
+                <a href="video.html">
+                    <img src="video.png" alt="video" class="feature-image">
+                    <h3>Instant Vet Telehealth</h3>
+                    <p>Connect with licensed veterinarians through in-app video or chat consultations.</p>
+                </a>
+            </div>
+            <div class="feature doctor">
+                <a href="doctor.html">
+                    <img src="doctor.png" alt="doctor" class="feature-image">
+                    <h3>Direct Vet Messaging</h3>
+                    <p>Securely message your primary vet with updates, questions, or photos.</p>
+                </a>
+            </div>
+            <div class="feature pils">
+                <a href="pils.html">
+                    <img src="pils.png" alt="pils" class="feature-image">
+                    <h3>Integrated Pet Pharmacy</h3>
+                    <p>Order prescribed medications and health supplies directly through the app.</p>
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <div id="scanner-interface" class="overlay">
+        <div class="scanner-box">
+            <video id="camera-feed" autoplay playsinline></video>
+            <div class="scanner-line"></div>
+            <p class="scan-text">Scanning for abnormalities...</p>
+            <button class="close-btn" onclick="closeScanner()">Close</button>
+        </div>
+    </div>
+
+    <div id="camera-options-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h3>Choose Media Source</h3>
+            <button id="open-camera-btn">Open Camera</button>
+            <button id="select-image-btn">Select from Gallery</button>
+            <button id="cancel-action-btn">Cancel</button>
+        </div>
+    </div>
+
+    <div id="profile-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <div id="profile-details">
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-nav">
+            <a href="#" class="home-icon active">
+                <img src="home.png" alt="Home" class="footer-icon">
+            </a>
+            <button id="camera2-button" class="camera-icon">
+                <img src="camera2.png" alt="Camera" class="footer-icon">
+            </button>
+            <button id="profile-button" class="profile-icon">
+                <img src="profile.png" alt="Profile" class="footer-icon">
+            </button>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

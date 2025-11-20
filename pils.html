@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai PetCare - Comprehensive Pet Pharmacy</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS STYLES --- */
+
+        /* Import Google Font */
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap');
+
+        :root {
+            --color-primary: #00ADB5;
+            /* Teal/Cyan for accents */
+            --color-secondary: #FF2E63;
+            /* Pink/Red for action/danger */
+            --color-background: #121212;
+            /* Deep Black/Dark Gray */
+            --color-surface: #1E1E1E;
+            /* Slightly lighter surface for cards/sections */
+            --color-text-light: #EEEEEE;
+            /* Main text color */
+            --color-text-dim: #A9A9A9;
+            /* Secondary text */
+            --font-family: 'Roboto', sans-serif;
+        }
+
+        /* Global Reset and Body Styling */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--color-background);
+            color: var(--color-text-light);
+            font-family: var(--font-family);
+            line-height: 1.6;
+            scroll-behavior: smooth;
+        }
+
+        /* --- HEADER AND NAVIGATION --- */
+        .main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 5%;
+            background-color: var(--color-surface);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: clamp(1.5rem, 4vw, 1.8rem);
+            font-weight: 700;
+            color: var(--color-primary);
+            letter-spacing: 1px;
+        }
+
+        .nav-button {
+            color: var(--color-text-light);
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--color-primary);
+            border-radius: 5px;
+            transition: background-color 0.3s, color 0.3s, transform 0.2s;
+            font-weight: 500;
+            white-space: nowrap;
+            margin-left: 10px;
+            /* Added spacing */
+        }
+
+        .nav-button:hover {
+            background-color: var(--color-primary);
+            color: var(--color-background);
+            transform: translateY(-2px);
+        }
+
+        /* New Cart Button Styling */
+        .cart-button {
+            background-color: var(--color-secondary);
+            border-color: var(--color-secondary);
+            position: relative;
+        }
+
+        .cart-button:hover {
+            background-color: #d12754;
+        }
+
+        .cart-count {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background-color: var(--color-primary);
+            color: var(--color-background);
+            border-radius: 50%;
+            padding: 2px 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            min-width: 20px;
+            text-align: center;
+            border: 2px solid var(--color-surface);
+            display: none;
+            /* Hide by default */
+        }
+
+        /* --- MAIN CONTENT SECTIONS --- */
+        main {
+            padding: 20px 0;
+        }
+
+        section {
+            padding: 60px 5%;
+        }
+
+        h1,
+        h2 {
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--color-text-light);
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 5vw, 2.5rem);
+            border-bottom: 3px solid var(--color-primary);
+            display: inline-block;
+            padding-bottom: 0.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        /* --- HERO SECTION --- */
+        .hero-section {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                url('m1.avif') no-repeat center center/cover;
+            text-align: center;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2.5rem, 6vw, 3.5rem);
+            margin-bottom: 15px;
+            line-height: 1.2;
+            color: var(--color-primary);
+        }
+
+        .hero-content p {
+            font-size: clamp(1rem, 3vw, 1.25rem);
+            margin-bottom: 30px;
+            color: var(--color-text-dim);
+        }
+
+        .search-bar {
+            display: flex;
+            max-width: 600px;
+            margin: 0 auto;
+            border-radius: 50px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 173, 181, 0.3);
+        }
+
+        .search-bar input {
+            flex-grow: 1;
+            padding: 1rem 1.5rem;
+            border: none;
+            font-size: 1rem;
+            background-color: var(--color-surface);
+            color: var(--color-text-light);
+            outline: none;
+        }
+
+        .search-btn {
+            padding: 1rem 2rem;
+            background-color: var(--color-primary);
+            color: var(--color-background);
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 700;
+            transition: background-color 0.3s;
+            flex-shrink: 0;
+        }
+
+        .search-btn:hover {
+            background-color: #00939A;
+        }
+
+        /* --- PRODUCT GRIDS & CATEGORIES --- */
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        /* Category specific colors for visual distinction */
+        .dog-meds .product-image {
+            background-color: rgba(255, 165, 0, 0.1);
+        }
+
+        /* Orange hint for dogs */
+        .cat-meds .product-image {
+            background-color: rgba(147, 112, 219, 0.1);
+        }
+
+        /* Violet hint for cats */
+        .food-items .product-image {
+            background-color: rgba(60, 179, 113, 0.1);
+        }
+
+        /* Green hint for food */
+
+
+        .category-heading {
+            font-size: clamp(1.4rem, 4vw, 1.8rem);
+            color: var(--color-text-light);
+            border-left: 5px solid var(--color-secondary);
+            padding-left: 10px;
+            margin-top: 50px;
+            margin-bottom: 25px;
+        }
+
+        .product-card {
+            background-color: var(--color-surface);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 173, 181, 0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 120px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 3px;
+            color: var(--color-primary);
+        }
+
+        .product-card small {
+            color: var(--color-secondary);
+            font-weight: 700;
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.8rem;
+        }
+
+        .product-card p {
+            color: var(--color-text-dim);
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            height: 40px;
+            /* Standardize height for better grid alignment */
+            overflow: hidden;
+        }
+
+        .price {
+            display: block;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-secondary);
+            margin-bottom: 15px;
+        }
+
+        .add-to-cart-btn {
+            background-color: var(--color-primary);
+            color: var(--color-background);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.3s, transform 0.2s;
+            width: 100%;
+        }
+
+        .add-to-cart-btn:hover {
+            background-color: #00939A;
+            transform: scale(1.02);
+        }
+
+        /* --- FILTER CONTROLS --- */
+        .filter-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .filter-btn {
+            background-color: var(--color-surface);
+            color: var(--color-text-light);
+            border: 1px solid var(--color-primary);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .filter-btn.active {
+            background-color: var(--color-primary);
+            color: var(--color-background);
+        }
+
+        .filter-btn:hover:not(.active) {
+            background-color: rgba(0, 173, 181, 0.2);
+        }
+
+        /* --- STATS BANNER --- */
+        .stats-banner {
+            background-color: var(--color-surface);
+            display: flex;
+            justify-content: space-around;
+            padding: 40px 5%;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-item {
+            flex: 1;
+            padding: 0 15px;
+        }
+
+        .stat-number {
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--color-secondary);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .stat-item p {
+            font-size: clamp(0.8rem, 2vw, 1rem);
+            color: var(--color-text-dim);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* --- FOOTER --- */
+        .main-footer {
+            text-align: center;
+            padding: 1.5rem;
+            background-color: #000000;
+            color: var(--color-text-dim);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--color-surface);
+        }
+
+        /* --- CART MODAL STYLES --- */
+        .cart-modal {
+            display: none;
+            /* Hidden by default */
+            position: fixed;
+            z-index: 1001;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: var(--color-surface);
+            margin: 5% auto;
+            padding: 30px;
+            border: 1px solid var(--color-primary);
+            width: 90%;
+            max-width: 800px;
+            border-radius: 10px;
+            animation-name: animatetop;
+            animation-duration: 0.4s;
+        }
+
+        @keyframes animatetop {
+            from {
+                top: -300px;
+                opacity: 0
+            }
+
+            to {
+                top: 0;
+                opacity: 1
+            }
+        }
+
+        .close-btn {
+            color: var(--color-text-dim);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: var(--color-secondary);
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .item-details {
+            flex-grow: 1;
+        }
+
+        .item-details h4 {
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .item-price {
+            font-weight: 700;
+            color: var(--color-secondary);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .remove-btn {
+            background: none;
+            border: none;
+            color: var(--color-secondary);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: color 0.2s;
+            padding: 5px;
+        }
+
+        .remove-btn:hover {
+            color: #d12754;
+        }
+
+        .cart-total {
+            text-align: right;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-top: 20px;
+            color: var(--color-primary);
+            border-top: 2px solid var(--color-text-dim);
+            padding-top: 15px;
+        }
+
+        /* --- LOADING ANIMATION --- */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading-spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid var(--color-primary);
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* --- RESPONSIVENESS (Mobile/Tablet Adjustments) --- */
+        @media (max-width: 768px) {
+            .main-header {
+                flex-direction: column;
+                text-align: center;
+                padding: 1rem 2%;
+            }
+
+            .main-nav {
+                margin-top: 10px;
+            }
+
+            .hero-section {
+                min-height: 45vh;
+            }
+
+            .search-bar {
+                flex-direction: column;
+                border-radius: 10px;
+            }
+
+            .search-bar input {
+                border-radius: 10px 10px 0 0;
+                padding: 0.8rem 1rem;
+            }
+
+            .search-btn {
+                border-radius: 0 0 10px 10px;
+                padding: 0.8rem 1rem;
+            }
+
+            .stats-banner {
+                flex-direction: column;
+                padding: 30px 5%;
+            }
+
+            .stat-item {
+                margin-bottom: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="main-header">
+        <div class="logo">Ai PetCare - Comprehensive Pet Pharmacy</div>
+        <nav class="main-nav">
+            <a href="index.html" class="nav-button home-button">🏠 Home</a>
+            <button id="openCartBtn" class="nav-button cart-button">
+                🛒 Cart
+                <span class="cart-count" id="cartCount">0</span>
+            </button>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero-section">
+            <div class="hero-content">
+                <h1>Health & Happiness for Every Pet.</h1>
+                <p>Trusted medications, premium supplements, and expert care delivered right to your door.</p>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search tablets, food, pet type, or ailment...">
+                    <button class="search-btn">Search</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="featured-products">
+            <h2>Featured Pet Wellness</h2>
+
+            <!-- Filter Controls -->
+            <div class="filter-controls">
+                <button class="filter-btn active" data-filter="all">All Products</button>
+                <button class="filter-btn" data-filter="dog">🐶 Dog Products</button>
+                <button class="filter-btn" data-filter="cat">🐱 Cat Products</button>
+                <button class="filter-btn" data-filter="meds">💊 Medications</button>
+                <button class="filter-btn" data-filter="food">🥣 Food & Diet</button>
+            </div>
+
+            <!-- Loading Animation -->
+            <div class="loading" id="loadingIndicator">
+                <div class="loading-spinner"></div>
+                <p>Loading products...</p>
+            </div>
+
+            <h3 class="category-heading">💊🐶 Dog Medications & Supplements (Tablets/Pills)</h3>
+            <div class="product-grid dog-meds">
+                <div class="product-card" data-id="D001" data-name="Flea & Tick Prevention" data-price="1899"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m2.png" alt="Flea & Tick Prevention">
+                    </div>
+                    <h3>Flea & Tick Prevention</h3>
+                    <small>Oral Chewable Tabs (1 Month)</small>
+                    <p>Monthly protection against common parasites.</p>
+                    <span class="price">₹ 1,899</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D002" data-name="Advanced Joint Care" data-price="2450"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m3.png" alt="Advanced Joint Care">
+                    </div>
+                    <h3>Advanced Joint Care</h3>
+                    <small>Glucosamine Tablets (60ct)</small>
+                    <p>Supports mobility and cartilage health in large breeds.</p>
+                    <span class="price">₹ 2,450</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D003" data-name="Calm Mind Tablets" data-price="1150"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m4.png" alt="Calm Mind Tablets">
+                    </div>
+                    <h3>Calm Mind Tablets</h3>
+                    <small>L-Theanine & B1 (60ct)</small>
+                    <p>Reduces stress and hyperactivity during travel or storms.</p>
+                    <span class="price">₹ 1,150</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D004" data-name="Broad Spectrum Dewormer" data-price="850"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m5.png" alt="Broad Spectrum Dewormer">
+                    </div>
+                    <h3>Broad Spectrum Dewormer</h3>
+                    <small>Single-Dose Tablet</small>
+                    <p>Effective against Hookworms, Roundworms, and Tapeworms.</p>
+                    <span class="price">₹ 850</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D005" data-name="Digestive Health Tablets" data-price="1420"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m6.png" alt="Digestive Health Tablets">
+                    </div>
+                    <h3>Digestive Health Tablets</h3>
+                    <small>Probiotic Blend (90 tabs)</small>
+                    <p>Restores gut flora and improves nutrient absorption.</p>
+                    <span class="price">₹ 1,420</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D006" data-name="Canine Pain Formula" data-price="3200"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m7.png" alt="Canine Pain Formula">
+                    </div>
+                    <h3>Canine Pain Formula</h3>
+                    <small>Prescription Relief (10 tablets)</small>
+                    <p>Non-steroidal anti-inflammatory drug (NSAID) for arthritis.</p>
+                    <span class="price">₹ 3,200</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D007" data-name="Omega 3 & 6 Tablets" data-price="980"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m8.png" alt="Omega 3 & 6 Tablets">
+                    </div>
+                    <h3>Omega 3 & 6 Tablets</h3>
+                    <small>Dermatology Support (100ct)</small>
+                    <p>Reduces itching and promotes shiny, healthy fur.</p>
+                    <span class="price">₹ 980</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D008" data-name="Heartworm Preventative" data-price="4100"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m9.png" alt="Heartworm Preventative">
+                    </div>
+                    <h3>Heartworm Preventative</h3>
+                    <small>Monthly Chewable (6 pack)</small>
+                    <p>Protects against heartworm disease and certain intestinal parasites.</p>
+                    <span class="price">₹ 4,100</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D009" data-name="Thyroid Regulator" data-price="2750"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m10.png" alt="Thyroid Regulator">
+                    </div>
+                    <h3>Thyroid Regulator</h3>
+                    <small>Vet Approved Tabs (100mcg)</small>
+                    <p>Medication for treating hypothyroidism in dogs.</p>
+                    <span class="price">₹ 2,750</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="D010" data-name="Daily Canine Multivit" data-price="1590"
+                    data-categories="dog,meds">
+                    <div class="product-image">
+                        <img src="m11.png" alt="Daily Canine Multivit">
+                    </div>
+                    <h3>Daily Canine Multivit</h3>
+                    <small>Essential Nutrients (120 tablets)</small>
+                    <p>A comprehensive vitamin and mineral supplement for all life stages.</p>
+                    <span class="price">₹ 1,590</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+
+            <h3 class="category-heading">🥣🐶 Dog Food & Diet</h3>
+            <div class="product-grid food-items">
+                <div class="product-card" data-id="DF01" data-name="Grain-Free Kibble (Dog)" data-price="3990"
+                    data-categories="dog,food">
+                    <div class="product-image">
+                        <img src="m12.png" alt="Grain-Free Kibble">
+                    </div>
+                    <h3>Grain-Free Kibble</h3>
+                    <small>High Protein Adult Formula (5kg)</small>
+                    <p>Complete and balanced nutrition with real chicken.</p>
+                    <span class="price">₹ 3,990</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="DF02" data-name="Prescription Renal Diet (Dog)" data-price="2850"
+                    data-categories="dog,food">
+                    <div class="product-image">
+                        <img src="m13.png" alt="Prescription Renal Diet">
+                    </div>
+                    <h3>Prescription Renal Diet</h3>
+                    <small>Veterinary Exclusive (1.5kg)</small>
+                    <p>Supports kidney function for dogs with renal issues.</p>
+                    <span class="price">₹ 2,850</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+
+            <h3 class="category-heading">💊🐱 Cat Medications & Wellness (Tablets/Pills)</h3>
+            <div class="product-grid cat-meds">
+                <div class="product-card" data-id="C001" data-name="Feline Internal Guard" data-price="950"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m14.png" alt="Feline Internal Guard">
+                    </div>
+                    <h3>Feline Internal Guard</h3>
+                    <small>Broad Spectrum Dewormer (2 tablets)</small>
+                    <p>Treats and controls internal worms in cats and kittens.</p>
+                    <span class="price">₹ 950</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C002" data-name="Feline Renal Tablets" data-price="2999"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m15.png" alt="Feline Renal Tablets">
+                    </div>
+                    <h3>Feline Renal Tablets</h3>
+                    <small>Phosphate Binder (60ct)</small>
+                    <p>Helps manage phosphorus levels in cats with Chronic Kidney Disease.</p>
+                    <span class="price">₹ 2,999</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C003" data-name="Anti-Emetic Tabs" data-price="1490"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m16.png" alt="Anti-Emetic Tabs">
+                    </div>
+                    <h3>Anti-Emetic Tabs</h3>
+                    <small>Motion Sickness Relief (5ct)</small>
+                    <p>Prevents nausea and vomiting, ideal for car travel.</p>
+                    <span class="price">₹ 1,490</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C004" data-name="Urinary Tract Support" data-price="1350"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m17.png" alt="Urinary Tract Support">
+                    </div>
+                    <h3>Urinary Tract Support</h3>
+                    <small>Cranberry Extract (90 capsules)</small>
+                    <p>Promotes a healthy bladder and reduces crystal formation.</p>
+                    <span class="price">₹ 1,350</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C005" data-name="Thyroid Management Tabs" data-price="4500"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m18.png" alt="Thyroid Management Tabs">
+                    </div>
+                    <h3>Thyroid Management Tabs</h3>
+                    <small>HyperTrol 5mg (100 tablets)</small>
+                    <p>Used to control the symptoms of an overactive thyroid gland.</p>
+                    <span class="price">₹ 4,500</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C006" data-name="Mini Joint Tablets (Cat)" data-price="1680"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m19.png" alt="Mini Joint Tablets">
+                    </div>
+                    <h3>Mini Joint Tablets</h3>
+                    <small>Small Size Formula (50ct)</small>
+                    <p>Supports the joint health and mobility of aging cats.</p>
+                    <span class="price">₹ 1,680</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C007" data-name="Feline Analgesic Tabs" data-price="3500"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m20.png" alt="Feline Analgesic Tabs">
+                    </div>
+                    <h3>Feline Analgesic Tabs</h3>
+                    <small>Post-Op Pain (15 tablets)</small>
+                    <p>Veterinary-prescribed medication for acute pain management.</p>
+                    <span class="price">₹ 3,500</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C008" data-name="Appetite Boost Pills" data-price="1299"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m21.png" alt="Appetite Boost Pills">
+                    </div>
+                    <h3>Appetite Boost Pills</h3>
+                    <small>Cyproheptadine HCL (30 tabs)</small>
+                    <p>Stimulates hunger in sick or recovering cats.</p>
+                    <span class="price">₹ 1,299</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C009" data-name="Feline Insulin Tabs" data-price="2100"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m22.png" alt="Feline Insulin Tabs">
+                    </div>
+                    <h3>Feline Insulin Tabs</h3>
+                    <small>Blood Sugar Control (30ct)</small>
+                    <p>Oral medication to help regulate blood sugar levels (requires Vet approval).</p>
+                    <span class="price">₹ 2,100</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="C010" data-name="Kitten/Cat Multivitamin" data-price="1480"
+                    data-categories="cat,meds">
+                    <div class="product-image">
+                        <img src="m23.png" alt="Kitten/Cat Multivitamin">
+                    </div>
+                    <h3>Kitten/Cat Multivitamin</h3>
+                    <small>Growth & Immunity (100 tablets)</small>
+                    <p>Essential daily vitamins for growth and maintaining a strong immune system.</p>
+                    <span class="price">₹ 1,480</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+
+            <h3 class="category-heading">🥣🐱 Cat Food & Diet</h3>
+            <div class="product-grid food-items">
+                <div class="product-card" data-id="CF01" data-name="Indoor Formula Kibble (Cat)" data-price="1950"
+                    data-categories="cat,food">
+                    <div class="product-image">
+                        <img src="m24.png" alt="Indoor Formula Kibble">
+                    </div>
+                    <h3>Indoor Formula Kibble</h3>
+                    <small>Hairball Control (2kg)</small>
+                    <p>Reduced calorie, high-fiber diet for less active indoor cats.</p>
+                    <span class="price">₹ 1,950</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+                <div class="product-card" data-id="CF02" data-name="Hypoallergenic Wet Food (Cat)" data-price="2299"
+                    data-categories="cat,food">
+                    <div class="product-image">
+                        <img src="m25.png" alt="Hypoallergenic Wet Food">
+                    </div>
+                    <h3>Hypoallergenic Wet Food</h3>
+                    <small>Sensitive Skin & Stomach (12 cans)</small>
+                    <p>Single protein source for cats with food sensitivities.</p>
+                    <span class="price">₹ 2,299</span>
+                    <button class="add-to-cart-btn">Add to Cart</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="stats-banner">
+            <div class="stat-item">
+                <span class="stat-number" id="happyPets">0</span>
+                <p>Happy Pets Served</p>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">100%</span>
+                <p>Vet Approved Medications</p>
+            </div>
+            <div class="stat-item">
+                <span class="stat-number">24/7</span>
+                <p>Expert Support</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="cartModal" class="cart-modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2>🛒 Your Shopping Cart</h2>
+            <div id="cartItemsContainer">
+                <p id="emptyCartMessage" style="color: var(--color-text-dim);">Your cart is empty. Start shopping now!
+                </p>
+            </div>
+            <div id="cartTotalDisplay" class="cart-total" style="display: none;">Total: <span id="cartTotalAmount">₹
+                    0</span></div>
+        </div>
+    </div>
+
+    <script>
+        /* --- JAVASCRIPT --- */
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- 1. Cart Functionality Logic (NEW) ---
+            let cart = JSON.parse(localStorage.getItem('petrx_cart')) || [];
+            const cartModal = document.getElementById('cartModal');
+            const openCartBtn = document.getElementById('openCartBtn');
+            const closeCartBtn = document.querySelector('.close-btn');
+            const cartCountElement = document.getElementById('cartCount');
+            const cartItemsContainer = document.getElementById('cartItemsContainer');
+            const emptyCartMessage = document.getElementById('emptyCartMessage');
+            const cartTotalDisplay = document.getElementById('cartTotalDisplay');
+            const cartTotalAmount = document.getElementById('cartTotalAmount');
+
+            // Helper function to update the cart in storage and UI
+            const updateCartUI = () => {
+                // Update Cart Count in Header
+                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+                cartCountElement.textContent = totalItems;
+                cartCountElement.style.display = totalItems > 0 ? 'block' : 'none';
+
+                // Render Cart Items in Modal
+                cartItemsContainer.innerHTML = '';
+                let totalCartPrice = 0;
+
+                if (cart.length === 0) {
+                    emptyCartMessage.style.display = 'block';
+                    cartTotalDisplay.style.display = 'none';
+                } else {
+                    emptyCartMessage.style.display = 'none';
+                    cart.forEach(item => {
+                        const itemTotal = item.price * item.quantity;
+                        totalCartPrice += itemTotal;
+
+                        const itemDiv = document.createElement('div');
+                        itemDiv.classList.add('cart-item');
+                        itemDiv.innerHTML = `
+                            <div class="item-details">
+                                <h4>${item.name}</h4>
+                                <p style="color: var(--color-text-dim); font-size: 0.9em; margin: 0;">Quantity: ${item.quantity}</p>
+                            </div>
+                            <div class="item-actions">
+                                <span class="item-price">₹ ${(itemTotal).toLocaleString('en-IN')}</span>
+                                <button class="remove-btn" data-id="${item.id}">Remove</button>
+                            </div>
+                        `;
+                        cartItemsContainer.appendChild(itemDiv);
+                    });
+
+                    // Update Total
+                    cartTotalAmount.textContent = `₹ ${totalCartPrice.toLocaleString('en-IN')}`;
+                    cartTotalDisplay.style.display = 'block';
+
+                    // Add event listeners for new remove buttons
+                    document.querySelectorAll('.remove-btn').forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            const idToRemove = e.target.dataset.id;
+                            removeFromCart(idToRemove);
+                        });
+                    });
+                }
+
+                // Save updated cart to localStorage
+                localStorage.setItem('petrx_cart', JSON.stringify(cart));
+            };
+
+            const addToCart = (productId, productName, productPrice) => {
+                const existingItem = cart.find(item => item.id === productId);
+
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({ id: productId, name: productName, price: productPrice, quantity: 1 });
+                }
+
+                alert(`Added 1 x ${productName} to cart!`);
+                updateCartUI();
+            };
+
+            const removeFromCart = (productId) => {
+                cart = cart.filter(item => item.id !== productId);
+                updateCartUI();
+                alert('Item removed from cart!');
+            }
+
+            // Event Listener for "Add to Cart" Buttons
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const card = e.target.closest('.product-card');
+                    const id = card.dataset.id;
+                    const name = card.dataset.name;
+                    // Parse price attribute as an integer, removing non-numeric characters first
+                    const price = parseInt(card.dataset.price);
+
+                    if (id && name && !isNaN(price)) {
+                        addToCart(id, name, price);
+                    } else {
+                        console.error("Missing or invalid product data on card.", card);
+                    }
+                });
+            });
+
+            // Modal Open/Close Event Listeners
+            openCartBtn.onclick = () => {
+                updateCartUI(); // Refresh cart content every time it opens
+                cartModal.style.display = 'block';
+            };
+            closeCartBtn.onclick = () => {
+                cartModal.style.display = 'none';
+            };
+            window.onclick = (event) => {
+                if (event.target === cartModal) {
+                    cartModal.style.display = 'none';
+                }
+            };
+
+            // Initial Cart Load
+            updateCartUI();
+
+
+            // --- 2. Original Stat Counter Effect (Kept) ---
+            const targetValue = 5250;
+            const counterElement = document.getElementById('happyPets');
+            let currentValue = 0;
+            const duration = 2000;
+            const stepTime = 10;
+            const step = Math.ceil(targetValue / (duration / stepTime));
+
+            const updateCounter = () => {
+                if (currentValue < targetValue) {
+                    currentValue += step;
+                    if (currentValue > targetValue) {
+                        currentValue = targetValue;
+                    }
+                    counterElement.textContent = currentValue.toLocaleString('en-IN') + '+';
+                    setTimeout(updateCounter, stepTime);
+                } else {
+                    counterElement.textContent = targetValue.toLocaleString('en-IN') + '+';
+                }
+            };
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        updateCounter();
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            if (counterElement) {
+                observer.observe(counterElement);
+            }
+
+
+            // --- 3. Simple Search Functionality (Kept) ---
+            const searchInput = document.getElementById('searchInput');
+            const searchBtn = document.querySelector('.search-btn');
+
+            const performSearch = () => {
+                const query = searchInput.value.toLowerCase().trim();
+                alert(`Searching PetRx for: "${query}"... (This is a demo search functionality)`);
+            };
+
+            if (searchBtn && searchInput) {
+                searchBtn.addEventListener('click', performSearch);
+                searchInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        performSearch();
+                    }
+                });
+            }
+
+            // --- 4. NEW: Product Filtering System ---
+            const filterButtons = document.querySelectorAll('.filter-btn');
+            const productCards = document.querySelectorAll('.product-card');
+            const loadingIndicator = document.getElementById('loadingIndicator');
+
+            const filterProducts = (filter) => {
+                // Show loading indicator
+                loadingIndicator.style.display = 'block';
+
+                // Simulate loading delay for better UX
+                setTimeout(() => {
+                    productCards.forEach(card => {
+                        const categories = card.dataset.categories.split(',');
+
+                        if (filter === 'all' || categories.includes(filter)) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+
+                    // Hide loading indicator
+                    loadingIndicator.style.display = 'none';
+                }, 300);
+            };
+
+            // Add event listeners to filter buttons
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Update active state
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+
+                    // Filter products
+                    const filter = button.dataset.filter;
+                    filterProducts(filter);
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>

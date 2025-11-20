@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PetCare Chatbot</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/atom-one-dark.min.css">
+    <style>
+        /* --- General Reset & Base Styles --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            scroll-behavior: smooth;
+            /* user-select: none; /* Removing this for better user experience */
+        }
+
+        :root {
+            /* Black Theme Palette */
+            --bg-color-dark: #121212;
+            --bg-color-medium: #1f1f1f;
+            --bg-color-light: #2c2c2c;
+            --text-color-light: #e0e0e0;
+            --text-color-medium: #b0b0b0;
+            
+            /* PetCare Primary Color (Friendly/Calm Blue-Green) */
+            --primary-color-start: #38a169; /* Greenish */
+            --primary-color-end: #48bb78;   /* Lighter Greenish */
+
+            /* User Color (Subtle Blue) */
+            --user-color-start: #4299e1;
+            --user-color-end: #3182ce;
+            
+            --border-radius-lg: 18px;
+            --box-shadow-dark: 0 4px 15px rgba(0, 0, 0, 0.5);
+            --box-shadow-header: 0 4px 12px rgba(0, 0, 0, 0.8);
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: var(--bg-color-dark);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- Header --- */
+        .header {
+            background: var(--bg-color-medium);
+            color: var(--text-color-light);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--box-shadow-header);
+            z-index: 10;
+        }
+
+        .header .avatar {
+            font-size: 1.5rem;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color-start), var(--primary-color-end));
+            box-shadow: 0 0 10px var(--primary-color-end);
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-color-light);
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            flex-grow: 1; /* Allows the title to take up remaining space */
+        }
+        
+        /* --- Home Button Styles --- */
+        .home-button {
+            text-decoration: none;
+            color: var(--text-color-light);
+            padding: 8px 15px;
+            background: linear-gradient(90deg, #4299e1, #3182ce);
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .home-button:hover {
+            background: linear-gradient(90deg, #3182ce, #4299e1);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+
+        /* --- Chat Container & Messages --- */
+        .chat-container {
+            flex: 1;
+            background-color: var(--bg-color-dark);
+            padding: 20px;
+            overflow-y: auto;
+            /* Subtle background pattern */
+            background-image: 
+                radial-gradient(circle at 10% 90%, rgba(56, 161, 105, 0.05) 5%, transparent 15%),
+                radial-gradient(circle at 90% 10%, rgba(66, 153, 225, 0.05) 5%, transparent 15%);
+        }
+
+        .welcome-message {
+            text-align: center;
+            margin: 30px auto;
+            max-width: 600px;
+            background: var(--bg-color-light);
+            padding: 25px;
+            border-radius: var(--border-radius-lg);
+            color: var(--text-color-light);
+            box-shadow: var(--box-shadow-dark);
+            animation: fadeIn 0.8s ease-out;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .welcome-message h2 {
+            margin-bottom: 15px;
+            color: var(--primary-color-end);
+            font-weight: 600;
+        }
+
+        .welcome-message p {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            color: var(--text-color-medium);
+        }
+
+        .user-chatbox, .ai-chatbox {
+            margin-bottom: 25px;
+            display: flex;
+            max-width: 85%;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .user-chatbox {
+            margin-left: auto;
+            flex-direction: row-reverse;
+        }
+
+        .ai-chatbox {
+            margin-right: auto;
+        }
+
+        .chat-avatar {
+            flex-shrink: 0;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin: 0 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .ai-chatbox .chat-avatar {
+            background: linear-gradient(135deg, var(--primary-color-start), var(--primary-color-end));
+            color: var(--bg-color-dark);
+        }
+
+        .user-chatbox .chat-avatar {
+            background: linear-gradient(135deg, var(--user-color-start), var(--user-color-end));
+            color: white;
+        }
+
+        .user-chat-area, .ai-chat-area {
+            padding: 15px;
+            border-radius: var(--border-radius-lg);
+            box-shadow: var(--box-shadow-dark);
+            max-width: 100%;
+            overflow-wrap: break-word;
+            word-wrap: break-word;
+            hyphens: auto;
+        }
+
+        .user-chat-area {
+            background: linear-gradient(135deg, var(--user-color-start), var(--user-color-end));
+            color: white;
+            border-top-right-radius: 6px;
+        }
+
+        .ai-chat-area {
+            background: var(--bg-color-light);
+            color: var(--text-color-light);
+            border-top-left-radius: 6px;
+        }
+
+        /* Message Content Styling (Kept as is for full functionality) */
+        .message-content {
+            line-height: 1.6;
+        }
+
+        .message-content h1, .message-content h2, .message-content h3 {
+            margin: 15px 0 10px 0;
+            color: var(--primary-color-end);
+            font-weight: 600;
+        }
+
+        .message-content p {
+            margin-bottom: 12px;
+        }
+
+        .message-content ul, .message-content ol {
+            margin: 12px 0;
+            padding-left: 25px;
+            list-style-position: inside;
+        }
+
+        .message-content li {
+            margin-bottom: 6px;
+            padding-left: 5px; /* Adjust spacing after the bullet/number */
+        }
+        
+        .message-content strong {
+            color: var(--primary-color-end);
+        }
+
+        .message-content code:not(pre code) {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9em;
+            color: #ffcc00; /* Inline code color */
+        }
+
+        .message-content pre {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+
+        .message-content blockquote {
+            border-left: 4px solid var(--primary-color-end);
+            padding-left: 15px;
+            margin: 15px 0;
+            color: var(--text-color-medium);
+            font-style: italic;
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 4px;
+        }
+
+        .message-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            background-color: var(--bg-color-medium);
+        }
+
+        .message-content th, .message-content td {
+            padding: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: left;
+        }
+
+        .message-content th {
+            background-color: var(--bg-color-light);
+            color: var(--primary-color-end);
+            font-weight: 700;
+        }
+
+        .chat-image {
+            max-width: 100%; /* Ensure it's responsive */
+            height: auto;
+            border-radius: 12px;
+            margin-top: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+        
+        /* Image Preview in Chat Box */
+        .image-preview-container {
+            position: relative;
+            display: inline-block;
+            margin-top: 12px;
+        }
+
+        .remove-image-btn {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            transition: background-color 0.2s;
+        }
+
+        .remove-image-btn:hover {
+            background-color: #dc2626;
+        }
+
+        /* --- Typing Indicator --- */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            color: var(--text-color-medium);
+        }
+
+        .typing-dots {
+            display: flex;
+            margin-left: 10px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary-color-start);
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: typingAnimation 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        /* --- Prompt Area --- */
+        .prompt-area {
+            background: var(--bg-color-medium);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
+            position: relative;
+        }
+
+        /* Image Preview in Prompt Area */
+        .prompt-area .image-preview-wrapper {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            animation: fadeIn 0.3s ease-out;
+            z-index: 5;
+        }
+
+        .prompt-area .image-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+            border: 2px solid var(--primary-color-end);
+        }
+        
+        .prompt-area .remove-preview-btn {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #ef4444;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            line-height: 1;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+            z-index: 10;
+        }
+
+        .prompt-input-container {
+            position: relative;
+            width: 80%; /* Adjusted for better responsiveness */
+            max-width: 800px;
+        }
+
+        .prompt-area input {
+            width: 100%;
+            height: 55px;
+            background-color: var(--bg-color-medium);
+            outline: none;
+            border: 2px solid rgba(72, 183, 119, 0.4); /* Primary color border */
+            border-radius: 28px;
+            padding: 0 100px 0 20px;
+            color: var(--text-color-light);
+            font-size: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .prompt-area input:focus {
+            border-color: var(--primary-color-end);
+            box-shadow: 0 4px 15px rgba(56, 161, 105, 0.5);
+        }
+
+        .prompt-area input::placeholder {
+            color: var(--text-color-medium);
+            font-style: italic;
+        }
+
+        .action-buttons {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            gap: 8px;
+        }
+
+        .prompt-area button {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color-start), var(--primary-color-end));
+            border: none;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.1rem;
+        }
+        
+        .prompt-area button#image-btn {
+            background: var(--bg-color-dark);
+            border: 1px solid var(--primary-color-start);
+            color: var(--primary-color-end);
+        }
+
+        .prompt-area button:hover {
+            transform: scale(1.08);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+        }
+        
+        .prompt-area button#submit:hover {
+            background: linear-gradient(135deg, #2f855a, #38a169);
+        }
+        
+        .prompt-area button#image-btn:hover {
+            background: rgba(56, 161, 105, 0.2);
+            color: white;
+        }
+
+        .prompt-area button:active {
+            transform: scale(0.95);
+        }
+
+        .prompt-area button:disabled {
+            background: #3f3f3f;
+            cursor: not-allowed;
+            transform: scale(1);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            color: #6a6a6a;
+        }
+
+        .error-message {
+            text-align: center;
+            color: #f87171;
+            margin: 10px 0;
+            font-size: 14px;
+            animation: shake 0.5s ease-in-out;
+            position: absolute;
+            bottom: 75px;
+            width: 100%;
+            left: 0;
+        }
+
+        /* --- Animations --- */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from { 
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typingAnimation {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-5px);
+            }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .home-button {
+                font-size: 0.8rem;
+                padding: 6px 10px;
+            }
+
+            .user-chatbox, .ai-chatbox {
+                max-width: 95%;
+            }
+
+            .prompt-input-container {
+                width: 95%;
+            }
+
+            .prompt-area .image-preview-wrapper {
+                width: 65px;
+                height: 65px;
+                bottom: 75px;
+            }
+
+            .prompt-area input {
+                height: 50px;
+                font-size: 15px;
+                padding: 0 90px 0 15px;
+            }
+
+            .action-buttons button {
+                width: 36px;
+                height: 36px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header {
+                padding: 10px 15px;
+            }
+
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .header .avatar {
+                width: 36px;
+                height: 36px;
+                font-size: 1.2rem;
+            }
+
+            .home-button {
+                font-size: 0.75rem;
+                padding: 5px 8px;
+            }
+
+            .chat-container {
+                padding: 15px;
+            }
+
+            .user-chatbox, .ai-chatbox {
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .chat-avatar {
+                width: 40px;
+                height: 40px;
+                margin: 0 8px;
+            }
+            
+            .user-chat-area, .ai-chat-area {
+                padding: 12px;
+            }
+
+            .prompt-area {
+                padding: 10px;
+            }
+
+            .prompt-input-container {
+                width: 100%;
+            }
+
+            .prompt-area input {
+                height: 45px;
+                padding: 0 80px 0 15px;
+                font-size: 14px;
+            }
+
+            .action-buttons {
+                right: 5px;
+                gap: 5px;
+            }
+
+            .action-buttons button {
+                width: 34px;
+                height: 34px;
+                font-size: 0.9rem;
+            }
+            
+            .prompt-area .image-preview-wrapper {
+                width: 60px;
+                height: 60px;
+                bottom: 65px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="avatar"><i class="fas fa-paw"></i></div>
+        <h1>AI PetCare Chatbot</h1>
+        <a href="/" class="home-button">
+            <i class="fas fa-home"></i> Home
+        </a>
+    </div>
+    
+    <div class="chat-container">
+        <div class="welcome-message">
+            <h2><i class="fas fa-heartbeat" style="margin-right: 10px;"></i>Welcome to PetCare AI!</h2>
+            <p>I'm here to assist with common pet care questions, from diet and training tips to recognizing mild symptoms.</p>
+            <p>Please remember I am an AI and not a substitute for a licensed veterinarian. For emergencies, contact your vet immediately!</p>
+        </div>
+    </div>
+    
+    <div class="prompt-area">
+        <div class="prompt-input-container">
+            <input type="text" id="prompt" placeholder="Ask about your cat, dog, or other pet...">
+            <div class="action-buttons">
+                <button id="image-btn" title="Upload image">
+                    <i class="fas fa-camera"></i>
+                    <input type="file" accept="image/*" hidden id="image-input">
+                </button>
+                <button id="submit" title="Send message">
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script>
+        const promptInput = document.querySelector("#prompt");
+        const chatContainer = document.querySelector(".chat-container");
+        const imageBtn = document.querySelector("#image-btn");
+        const imageInput = document.querySelector("#image-input");
+        const submitBtn = document.querySelector("#submit");
+        const promptArea = document.querySelector(".prompt-area");
+
+        // !!! IMPORTANT: REPLACE 'YOUR_API_KEY' with your actual Gemini API Key
+        // Use a single model endpoint. When an image is included, the API will automatically use the correct model (Vision).
+        const API_KEY = "AIzaSyBrFc6yQlfEle83V6By3Cg-KTD3TZoxx1c"; // Replace this placeholder
+        const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=" + API_KEY;
+        const GEMINI_VISION_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-vision:generateContent?key=gemini-2.5-flash" + API_KEY;
+
+        let user = {
+            message: null,
+            file: {
+                mime_type: null,
+                data: null
+            }
+        };
+
+        // Function to remove image data and preview
+        function clearImage() {
+            user.file = {
+                mime_type: null,
+                data: null
+            };
+            const previewWrapper = document.querySelector('.image-preview-wrapper');
+            if (previewWrapper) {
+                previewWrapper.remove();
+            }
+            imageInput.value = ''; // Reset file input
+        }
+
+        // Format the AI response with proper styling (Kept as is for full functionality)
+        function formatResponse(text) {
+            // Process code blocks with syntax highlighting
+            text = text.replace(/```(\w+)?\s*([\s\S]*?)```/g, (match, language, code) => {
+                const langClass = language ? ` class="language-${language}"` : '';
+                return `<pre><code${langClass}>${code.trim()}</code></pre>`;
+            });
+            
+            // Process inline code
+            text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+            
+            // Process bold text
+            text = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // Process italic text
+            text = text.replace(/\*(.*?)\*/g, '<em>$1</em>');
+            
+            // Process headers (h3 is most common in responses)
+            text = text.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            text = text.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            text = text.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            
+            // Process blockquotes
+            text = text.replace(/^> (.*$)/gim, '<blockquote>$1</blockquote>');
+            
+            // Process lists (unordered and ordered) - A simple implementation for common markdown formats
+            
+            // Temporary replacement for newlines within lists to prevent premature list termination
+            text = text.replace(/(\n\*)|\n\d+\./g, (match) => match.replace(/\n/g, '__LIST_BREAK__'));
+            
+            // Process unordered lists
+            text = text.replace(/^- (.*)/gim, '<li>$1</li>');
+            text = text.replace(/(<li>.*<\/li>)/gs, '<ul>$1</ul>');
+            
+            // Process ordered lists (simple numbering)
+            text = text.replace(/^\d+\. (.*)/gim, '<li>$1</li>');
+            text = text.replace(/(<li>.*<\/li>)(?!.*<li>)/gs, '<ol>$1</ol>'); // Simple heuristic for single <ol> block
+
+            // Restore newlines within list items
+            text = text.replace(/__LIST_BREAK__/g, '\n');
+            
+            // Process line breaks - replace remaining single newlines with <br> for soft breaks
+            text = text.replace(/\n/g, '<br>');
+
+            // Restore newlines inside pre/code blocks
+            text = text.replace(/<pre><code(.*?)>([\s\S]*?)<\/code><\/pre>/gi, (match, lang, code) => {
+                // Ensure code block content preserves newlines for highlight.js
+                return `<pre><code${lang}>${code.replace(/<br>/g, '\n')}</code></pre>`;
+            });
+
+            // Handle tables (very basic support)
+            text = text.replace(/\|(.+)\|/g, (match, row) => {
+                const cells = row.split('|').map(cell => `<td>${cell.trim().replace(/<br>/g, ' ')}</td>`).join('');
+                return `<tr>${cells}</tr>`;
+            });
+            
+            return text;
+        }
+
+        async function generateResponse(aiChatBox) {
+            let textArea = aiChatBox.querySelector(".ai-chat-area");
+            
+            // Determine API URL based on whether an image is present
+            // Use the Vision endpoint if an image is attached, otherwise use the standard endpoint.
+            const currentApiUrl = user.file.data ? GEMINI_VISION_API_URL : GEMINI_API_URL;
+
+            // Prepare the request content
+            let contents = [];
+            
+            if (user.message) {
+                contents.push({text: user.message});
+            }
+            
+            if (user.file.data) {
+                contents.push({
+                    inline_data: {
+                        mime_type: user.file.mime_type,
+                        data: user.file.data
+                    }
+                });
+            }
+            
+            // Fallback for image-only request to ensure a prompt is present for the model
+            if (contents.length === 1 && user.file.data) {
+                contents.unshift({text: "Analyze this image and provide pet care advice."});
+            }
+
+            const requestOptions = {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: contents
+                    }]
+                })
+            };
+
+            try {
+                // --- API Key Check ---
+                if (API_KEY === "YOUR_API_KEY" || !API_KEY) {
+                     textArea.innerHTML = '<div class="message-content"><strong>Error:</strong> Please replace "YOUR_API_KEY" in the script with a valid Gemini API key.</div>';
+                     return;
+                }
+                // --- End API Key Check ---
+
+                let response = await fetch(currentApiUrl, requestOptions);
+                let data = await response.json();
+                
+                // Clear the loading indicator and prepare for content
+                textArea.innerHTML = '<div class="message-content"></div>';
+                let messageContentDiv = textArea.querySelector(".message-content");
+                
+                if (data && data.candidates && data.candidates[0] && 
+                    data.candidates[0].content && data.candidates[0].content.parts && 
+                    data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text) {
+                    
+                    let apiResponse = data.candidates[0].content.parts[0].text;
+                    messageContentDiv.innerHTML = formatResponse(apiResponse);
+                    
+                    // Apply syntax highlighting to any code blocks
+                    document.querySelectorAll('pre code').forEach((block) => {
+                        hljs.highlightElement(block);
+                    });
+
+                } else if (data.error && data.error.message) {
+                    messageContentDiv.innerHTML = `<strong>Error:</strong> ${data.error.message}`;
+                } else if (data.promptFeedback && data.promptFeedback.blockReason) {
+                    messageContentDiv.innerHTML = `<strong>Request Blocked:</strong> ${data.promptFeedback.blockReason}`;
+                } else {
+                    messageContentDiv.innerHTML = 'Sorry, I couldn\'t generate a response. Please check your API key and network connection.';
+                }
+            } catch (error) {
+                console.error("Error occurred", error);
+                textArea.innerHTML = '<div class="message-content"><strong>An unexpected error occurred.</strong> Please check the console for details and ensure your API Key is correct.</div>';
+            } finally {
+                chatContainer.scrollTo({top: chatContainer.scrollHeight, behavior: "smooth"});
+                clearImage(); // Clear image state after sending the message
+            }
+        }
+
+        function createChatBox(html, className) {
+            let div = document.createElement("div");
+            div.innerHTML = html;
+            div.classList.add(className);
+            return div;
+        }
+
+        function handleChatResponse(userMessage) {
+            const trimmedMessage = userMessage.trim();
+            if (!trimmedMessage && !user.file.data) {
+                showError("Please enter a message or upload an image");
+                return;
+            }
+            
+            user.message = trimmedMessage;
+            
+            let html = `
+                <div class="chat-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-chat-area">
+                    <div class="message-content">${trimmedMessage}</div>
+                    ${user.file.data ? `
+                    <div class="image-preview-container">
+                        <img src="data:${user.file.mime_type};base64,${user.file.data}" alt="Uploaded image" class="chat-image">
+                        </div>
+                    ` : ""}
+                </div>
+            `;
+            
+            promptInput.value = "";
+            let userChatBox = createChatBox(html, "user-chatbox");
+            chatContainer.appendChild(userChatBox);
+
+            chatContainer.scrollTo({top: chatContainer.scrollHeight, behavior: "smooth"});
+
+            // Delay the AI response to show a realistic "typing" effect
+            setTimeout(() => {
+                let aiHtml = `
+                    <div class="chat-avatar">
+                        <i class="fas fa-paw"></i>
+                    </div>
+                    <div class="ai-chat-area">
+                        <div class="typing-indicator">
+                            AI is thinking
+                            <div class="typing-dots">
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                let aiChatBox = createChatBox(aiHtml, "ai-chatbox");
+                chatContainer.appendChild(aiChatBox);
+                chatContainer.scrollTo({top: chatContainer.scrollHeight, behavior: "smooth"});
+                
+                // Pass the chatbox to update the content later
+                generateResponse(aiChatBox); 
+            }, 600);
+        }
+
+        function showError(message) {
+            // Remove any existing error message
+            const existingError = document.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.classList.add('error-message');
+            errorDiv.textContent = message;
+            
+            // Insert error message above the prompt area
+            promptArea.insertBefore(errorDiv, promptArea.firstChild);
+            
+            // Remove error after 3 seconds
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 3000);
+        }
+
+
+        // Event listeners
+        promptInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) { // Allow Shift+Enter for multiline input if implemented
+                e.preventDefault(); // Prevent default newline behavior
+                handleChatResponse(promptInput.value);
+            }
+        });
+
+        submitBtn.addEventListener("click", () => {
+            handleChatResponse(promptInput.value);
+        });
+
+        imageBtn.addEventListener("click", () => {
+            imageInput.click();
+        });
+
+        imageInput.addEventListener("change", (e) => {
+            const file = imageInput.files[0];
+            if (!file) return;
+            
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                showError("Please select an image file.");
+                return;
+            }
+            
+            // Validate file size (max 5MB is a common limit for base64 uploads)
+            if (file.size > 5 * 1024 * 1024) {
+                showError("Image must be less than 5MB.");
+                return;
+            }
+            
+            let reader = new FileReader();
+            reader.onloadend = (e) => {
+                let base64String = e.target.result.split(",")[1];
+                user.file = {
+                    mime_type: file.type,
+                    data: base64String
+                };
+                
+                // Create or update the image preview in the prompt area
+                let previewWrapper = document.querySelector('.image-preview-wrapper');
+                if (!previewWrapper) {
+                    previewWrapper = document.createElement('div');
+                    previewWrapper.classList.add('image-preview-wrapper');
+                    
+                    const preview = document.createElement('img');
+                    preview.classList.add('image-preview');
+                    previewWrapper.appendChild(preview);
+                    
+                    const removeBtn = document.createElement('button');
+                    removeBtn.classList.add('remove-preview-btn');
+                    removeBtn.innerHTML = '&times;';
+                    removeBtn.onclick = clearImage;
+                    previewWrapper.appendChild(removeBtn);
+                    
+                    promptArea.appendChild(previewWrapper);
+                }
+                
+                previewWrapper.querySelector('.image-preview').src = `data:${file.type};base64,${base64String}`;
+            };
+            
+            reader.readAsDataURL(file);
+        });
+
+        // Initialize with welcome message animation
+        document.querySelector('.welcome-message').style.opacity = 0;
+        setTimeout(() => {
+            document.querySelector('.welcome-message').style.opacity = 1;
+        }, 300);
+    </script>
+</body>
+</html>

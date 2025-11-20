@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai PetCare Tracker</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <style>
+        /* Custom font and styles */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827;
+            /* Deep Gray 900 for black theme */
+            color: #f3f4f6;
+            /* Gray 100 */
+        }
+
+        .tab-button {
+            color: #d1d5db;
+            /* Gray 400 */
+            background-color: #1f2937;
+            /* Gray 800 */
+        }
+
+        .tab-button.active {
+            background-color: #3b82f6;
+            /* Blue 500 */
+            color: white;
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3), 0 2px 4px -2px rgba(59, 130, 246, 0.3);
+        }
+
+        .card {
+            background-color: #1f2937;
+            /* Gray 800 */
+            border-radius: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Style for dark mode inputs */
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea {
+            background-color: #374151;
+            /* Gray 700 */
+            color: #f3f4f6;
+            /* Gray 100 */
+            border-color: #4b5563;
+            /* Gray 600 */
+        }
+
+        /* Hide number input arrows */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            appearance: textfield;
+            -webkit-appearance: textfield;
+            -moz-appearance: textfield;
+        }
+
+        /*
+            *** RESPONSIVENESS OVERRIDES AND ENHANCEMENTS ***
+            Making elements more mobile-friendly
+        */
+
+        /* Mobile-first adjustments for the main content area */
+        .tab-button {
+            /* Ensure buttons are tall enough on mobile */
+            white-space: nowrap;
+        }
+
+        /* Adjust the pet selector for smaller screens */
+        #pet-selector {
+            min-width: 120px; /* Prevent shrinking too much */
+        }
+
+        /* Ensure card heights are managed correctly on all devices */
+        .h-fit {
+            height: fit-content;
+        }
+
+        /* Make sure overflow-x-auto is clearly visible for tabs on small screens */
+        .overflow-x-auto {
+            scrollbar-width: thin; /* Firefox */
+            scrollbar-color: #4b5563 #111827; /* Thumb and track colors */
+        }
+        .overflow-x-auto::-webkit-scrollbar {
+            height: 6px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-thumb {
+            background-color: #4b5563; /* Gray-600 */
+            border-radius: 3px;
+        }
+        .overflow-x-auto::-webkit-scrollbar-track {
+            background-color: #1f2937; /* Gray-800 */
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-4 sm:p-6 md:p-8">
+
+    <div id="app-container" class="max-w-7xl mx-auto">
+        <header
+            class="mb-8 flex flex-col md:flex-row justify-between items-center pb-4 border-b border-gray-700">
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-100">AI  <span
+                    class="text-blue-500"> PetCare</span> Tracker
+            </h1>
+            <div id="pet-selection" class="flex items-center space-x-2 mt-4 md:mt-0 flex-wrap justify-center md:justify-end">
+                <a href="index.html"
+                    class="bg-indigo-600 hover:bg-indigo-700 text-white p-2 rounded-lg text-sm font-semibold transition duration-150 shadow-md flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6">
+                        </path>
+                    </svg>
+                    Home
+                </a>
+
+                <select id="pet-selector"
+                    class="p-2 border border-gray-600 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 text-sm">
+                    <option value="" disabled selected>No Pets Added</option>
+                </select>
+                <button onclick="showModal('add-pet-modal')"
+                    class="bg-green-500 hover:bg-green-600 text-white p-2 rounded-lg text-sm font-semibold transition duration-150 shadow-md flex items-center">
+                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    New Pet
+                </button>
+            </div>
+        </header>
+
+        <div id="message-area" class="mb-6 hidden p-3 rounded-lg text-sm transition duration-300 ease-in-out"
+            role="alert"></div>
+
+        <div id="dashboard-content">
+            <div id="no-pet-message" class="card p-6 sm:p-10 text-center text-gray-400">
+                <p class="text-xl sm:text-2xl font-bold mb-4 text-gray-100">Welcome to the Ai PetCare Tracker!</p>
+                <p class="mb-6 text-sm sm:text-base">Start by adding your pet's profile to track their health, diet, and schedule.</p>
+                <button onclick="showModal('add-pet-modal')"
+                    class="bg-blue-600 hover:bg-blue-700 text-white text-base sm:text-lg font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-full transition duration-150 shadow-lg">
+                    Add My First Pet
+                </button>
+            </div>
+
+            <div id="pet-dashboard" class="hidden">
+                <div class="mb-6 flex space-x-3 overflow-x-auto pb-2">
+                    <button class="tab-button active px-4 py-2 text-sm font-medium rounded-full transition duration-150"
+                        data-tab="profile">🐾 Pet Profile</button>
+                    <button class="tab-button px-4 py-2 text-sm font-medium rounded-full transition duration-150"
+                        data-tab="diet">🍎 Diet & Logging</button>
+                    <button class="tab-button px-4 py-2 text-sm font-medium rounded-full transition duration-150"
+                        data-tab="health">📈 Health Monitoring</button>
+                    <button class="tab-button px-4 py-2 text-sm font-medium rounded-full transition duration-150"
+                        data-tab="schedule">🗓️ Scheduling & Reminders</button>
+                    <button class="tab-button px-4 py-2 text-sm font-medium rounded-full transition duration-150"
+                        data-tab="reporting">📊 Reporting</button>
+                </div>
+
+                <div id="tab-profile" class="tab-content">
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-4 text-gray-100">Pet Profile & Goals</h2>
+                    <form id="profile-form" class="card p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="profile-name" class="block text-sm font-medium text-gray-300 mb-1">Pet
+                                Name</label>
+                            <input type="text" id="profile-name" required
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        </div>
+                        <div>
+                            <label for="profile-species"
+                                class="block text-sm font-medium text-gray-300 mb-1">Species</label>
+                            <select id="profile-species" required
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Select Species</option>
+                                <option value="Dog">Dog</option>
+                                <option value="Cat">Cat</option>
+                                <option value="Rabbit">Rabbit</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="profile-breed"
+                                class="block text-sm font-medium text-gray-300 mb-1">Breed</label>
+                            <input type="text" id="profile-breed"
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                placeholder="e.g., Golden Retriever, Siamese">
+                        </div>
+                        <div>
+                            <label for="profile-age" class="block text-sm font-medium text-gray-300 mb-1">Age
+                                (Years)</label>
+                            <input type="number" id="profile-age"
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                min="0" step="0.1">
+                        </div>
+                        <div>
+                            <label for="profile-activity" class="block text-sm font-medium text-gray-300 mb-1">Activity
+                                Level</label>
+                            <select id="profile-activity"
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                <option value="Sedentary">Sedentary (Low)</option>
+                                <option value="Active" selected>Active (Moderate)</option>
+                                <option value="Working">Working (High)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="profile-health" class="block text-sm font-medium text-gray-300 mb-1">Health
+                                Conditions & Allergies</label>
+                            <textarea id="profile-health" rows="2"
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                placeholder="e.g., Diabetes, Kidney issues, Allergic to Chicken"></textarea>
+                        </div>
+                        <h3 class="md:col-span-2 text-lg sm:text-xl font-medium pt-4 border-t border-gray-700 text-gray-100">Goal
+                            Setting</h3>
+                        <div>
+                            <label for="profile-target-weight"
+                                class="block text-sm font-medium text-gray-300 mb-1">Target Weight (kg)</label>
+                            <input type="number" id="profile-target-weight"
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                min="0" step="0.1">
+                        </div>
+                        <div>
+                            <label for="profile-caloric-goal" class="block text-sm font-medium text-gray-300 mb-1">Daily
+                                Caloric Goal (kcal)</label>
+                            <input type="number" id="profile-caloric-goal"
+                                class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                min="10">
+                        </div>
+
+                        <div class="md:col-span-2 flex flex-col sm:flex-row justify-between pt-4 space-y-3 sm:space-y-0">
+                            <button type="button" onclick="deletePet()"
+                                class="bg-red-600 hover:bg-red-700 text-white font-semibold px-6 py-2 rounded-lg transition duration-150 shadow-lg flex items-center justify-center">
+                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                                    </path>
+                                </svg>
+                                Delete Pet
+                            </button>
+                            <button type="submit"
+                                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg transition duration-150 shadow-lg">Save
+                                Profile Updates</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="tab-diet" class="tab-content hidden">
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-4 text-gray-100">Diet and Food Logging</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 card p-6 h-fit">
+                            <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Log New
+                                Meal / Snack</h3>
+                            <form id="meal-form" class="space-y-4">
+                                <div>
+                                    <label for="meal-date" class="block text-sm font-medium text-gray-300 mb-1">Date &
+                                        Time</label>
+                                    <input type="datetime-local" id="meal-date" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="meal-type" class="block text-sm font-medium text-gray-300 mb-1">Food
+                                        Type</label>
+                                    <select id="meal-type" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="Kibble">Kibble</option>
+                                        <option value="Wet">Wet Food</option>
+                                        <option value="Raw">Raw/Homemade</option>
+                                        <option value="Treats">Treats/Snack</option>
+                                        <option value="Supplement">Supplement</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="meal-amount" class="block text-sm font-medium text-gray-300 mb-1">Amount
+                                        (grams or ml)</label>
+                                    <input type="number" id="meal-amount" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                        min="1" step="0.1">
+                                </div>
+                                <div>
+                                    <label for="meal-calories"
+                                        class="block text-sm font-medium text-gray-300 mb-1">Estimated Calories
+                                        (kcal)</label>
+                                    <input type="number" id="meal-calories" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                        min="0" step="1">
+                                </div>
+                                <button type="submit"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-150 shadow-lg">Log
+                                    Meal</button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-2 space-y-6">
+                            <div class="card p-6">
+                                <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Today's
+                                    Intake Summary</h3>
+                                <div id="intake-summary" class="grid grid-cols-2 gap-4 text-center">
+                                    <div class="p-3 bg-blue-900 bg-opacity-30 rounded-lg">
+                                        <p class="text-2xl sm:text-3xl font-bold text-blue-400" id="calories-logged">0</p>
+                                        <p class="text-xs sm:text-sm text-gray-400">Kcal Logged (Today)</p>
+                                    </div>
+                                    <div class="p-3 bg-green-900 bg-opacity-30 rounded-lg">
+                                        <p class="text-2xl sm:text-3xl font-bold text-green-400" id="water-logged">0</p>
+                                        <p class="text-xs sm:text-sm text-gray-400">Water Logged (ml)</p>
+                                    </div>
+                                </div>
+                                <button onclick="logWater()"
+                                    class="w-full mt-4 bg-green-600 hover:bg-green-700 text-white font-semibold py-2 rounded-lg transition duration-150 shadow-lg text-sm">
+                                    + Log 100ml Water
+                                </button>
+                            </div>
+                            <div class="card p-6">
+                                <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Recent
+                                    Meal History</h3>
+                                <div id="meal-history-list" class="space-y-3 max-h-96 overflow-y-auto">
+                                    <p class="text-gray-400 text-sm">No meals logged yet.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-health" class="tab-content hidden">
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-4 text-gray-100">Health and Wellness Monitoring</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 space-y-6">
+                            <div class="card p-6 h-fit">
+                                <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Log
+                                    Weight</h3>
+                                <form id="weight-form" class="space-y-4">
+                                    <div>
+                                        <label for="weight-date"
+                                            class="block text-sm font-medium text-gray-300 mb-1">Date & Time</label>
+                                        <input type="datetime-local" id="weight-date" required
+                                            class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="weight-kg"
+                                            class="block text-sm font-medium text-gray-300 mb-1">Weight (kg)</label>
+                                        <input type="number" id="weight-kg" required
+                                            class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                            min="0.1" step="0.1">
+                                    </div>
+                                    <button type="submit"
+                                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-150 shadow-lg">Log
+                                        Weight</button>
+                                </form>
+                            </div>
+                            <div class="card p-6 h-fit">
+                                <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Track
+                                    Activity / Symptom</h3>
+                                <form id="symptom-form" class="space-y-4">
+                                    <div>
+                                        <label for="symptom-date"
+                                            class="block text-sm font-medium text-gray-300 mb-1">Date & Time</label>
+                                        <input type="datetime-local" id="symptom-date" required
+                                            class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                    </div>
+                                    <div>
+                                        <label for="symptom-type"
+                                            class="block text-sm font-medium text-gray-300 mb-1">Log Type</label>
+                                        <select id="symptom-type" required
+                                            class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                            <option value="Poo">Poo (Bowel Movement)</option>
+                                            <option value="Pee">Pee (Urination)</option>
+                                            <option value="Activity">Activity/Walk (Minutes)</option>
+                                            <option value="Vomiting">Vomiting</option>
+                                            <option value="Diarrhea">Diarrhea</option>
+                                            <option value="Lethargy">Lethargy</option>
+                                            <option value="Other">Other Symptom/Behavior</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="symptom-notes"
+                                            class="block text-sm font-medium text-gray-300 mb-1">Notes / Details (e.g.,
+                                            consistency, duration)</label>
+                                        <textarea id="symptom-notes" rows="2"
+                                            class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"></textarea>
+                                    </div>
+                                    <button type="submit"
+                                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-150 shadow-lg">Log
+                                        Event</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-2 card p-6">
+                            <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Recent
+                                Health Logs</h3>
+                            <div id="health-log-list" class="space-y-3 max-h-96 overflow-y-auto">
+                                <p class="text-gray-400 text-sm">No health events logged yet.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-schedule" class="tab-content hidden">
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-4 text-gray-100">Scheduling & Reminders</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div class="lg:col-span-1 card p-6 h-fit">
+                            <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Set New
+                                Reminder</h3>
+                            <form id="reminder-form" class="space-y-4">
+                                <div>
+                                    <label for="reminder-date" class="block text-sm font-medium text-gray-300 mb-1">Date
+                                        & Time</label>
+                                    <input type="datetime-local" id="reminder-date" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                </div>
+                                <div>
+                                    <label for="reminder-type"
+                                        class="block text-sm font-medium text-gray-300 mb-1">Reminder Type</label>
+                                    <select id="reminder-type" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                                        <option value="Medication">Medication/Supplement</option>
+                                        <option value="Feeding">Feeding Time</option>
+                                        <option value="Vet">Vet Appointment</option>
+                                        <option value="Vaccination">Vaccination Due</option>
+                                        <option value="Grooming">Grooming Session</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="reminder-description"
+                                        class="block text-sm font-medium text-gray-300 mb-1">Description</label>
+                                    <textarea id="reminder-description" rows="2" required
+                                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="e.g., Give daily joint supplement, Annual rabies vaccine"></textarea>
+                                </div>
+                                <button type="submit"
+                                    class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition duration-150 shadow-lg">Save
+                                    Reminder</button>
+                            </form>
+                        </div>
+
+                        <div class="lg:col-span-2 card p-6">
+                            <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Upcoming
+                                Reminders</h3>
+                            <div id="reminder-list" class="space-y-3 max-h-96 overflow-y-auto">
+                                <p class="text-gray-400 text-sm">No upcoming reminders scheduled.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="tab-reporting" class="tab-content hidden">
+                    <h2 class="text-xl sm:text-2xl font-semibold mb-4 text-gray-100">Reporting and Data Sharing</h2>
+                    <div class="space-y-6">
+                        <div class="card p-6">
+                            <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Weight
+                                Trend (kg)</h3>
+                            <div class="h-64 sm:h-80 lg:h-96">
+                                <canvas id="weightChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card p-6">
+                            <h3 class="text-lg sm:text-xl font-medium mb-4 border-b pb-2 border-gray-700 text-gray-100">Daily
+                                Caloric Intake (kcal)</h3>
+                            <div class="h-64 sm:h-80 lg:h-96">
+                                <canvas id="calorieChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-center">
+                            <button onclick="exportHealthRecord()"
+                                class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-4 py-2 sm:px-6 sm:py-3 rounded-lg transition duration-150 shadow-lg flex items-center text-sm sm:text-base">
+                                <svg class="w-4 h-4 sm:w-5 sm:h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                </svg>
+                                Generate Exportable Health Record (Text)
+                            </button>
+                        </div>
+                        <div id="export-output"
+                            class="hidden card p-4 mt-4 bg-gray-700 whitespace-pre-wrap text-xs sm:text-sm text-gray-200"></div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div id="add-pet-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center z-50">
+        <div class="bg-gray-800 rounded-xl shadow-2xl w-full max-w-lg m-4 p-6 text-gray-100">
+            <div class="flex justify-between items-center mb-4 border-b pb-2 border-gray-700">
+                <h2 class="text-xl sm:text-2xl font-bold text-gray-100">Add New Pet Profile</h2>
+                <button onclick="hideModal('add-pet-modal')" class="text-gray-400 hover:text-gray-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+            <form id="new-pet-form" class="space-y-4">
+                <div>
+                    <label for="pet-name" class="block text-sm font-medium text-gray-300">Name</label>
+                    <input type="text" id="pet-name" required
+                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                </div>
+                <div>
+                    <label for="pet-species" class="block text-sm font-medium text-gray-300">Species</label>
+                    <select id="pet-species" required
+                        class="w-full p-2 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                        <option value="">Select Species</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cat">Cat</option>
+                        <option value="Rabbit">Rabbit</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <div class="flex justify-end pt-2">
+                    <button type="button" onclick="hideModal('add-pet-modal')"
+                        class="mr-3 text-gray-400 hover:text-gray-200 font-medium px-4 py-2 rounded-lg transition duration-150">Cancel</button>
+                    <button type="submit"
+                        class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-6 py-2 rounded-lg transition duration-150 shadow-lg">Create
+                        Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <script>
+        // --- Global State Variables ---
+        let currentPetId = null;
+        let petsData = {};
+        const LOCAL_STORAGE_KEY = 'petWellnessTrackerData';
+
+        // --- Data Persistence (Local Storage) ---
+
+        function loadData() {
+            const data = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (data) {
+                petsData = JSON.parse(data);
+            } else {
+                petsData = {};
+            }
+            // Ensure all pets have a logs property
+            for (const id in petsData) {
+                if (!petsData[id].logs) {
+                    petsData[id].logs = { meals: [], weights: [], symptoms: [], reminders: [] };
+                }
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(petsData));
+            // Re-render logs and charts on save
+            if (currentPetId) {
+                renderAllLogsAndSummary();
+                drawCharts();
+            }
+        }
+
+        // --- Utility Functions ---
+
+        function displayMessage(message, isError = false) {
+            const msgArea = document.getElementById('message-area');
+            msgArea.textContent = message;
+            // Updated class for dark mode readability
+            msgArea.className = `mb-6 p-3 rounded-lg text-sm transition duration-300 ease-in-out ${isError ? 'bg-red-900 bg-opacity-50 text-red-300' : 'bg-green-900 bg-opacity-50 text-green-300'}`;
+            msgArea.classList.remove('hidden');
+            setTimeout(() => {
+                msgArea.classList.add('hidden');
+            }, 5000);
+        }
+
+        // Simple modal handlers
+        window.showModal = (id) => {
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById(id).classList.add('flex');
+        };
+        window.hideModal = (id) => {
+            document.getElementById(id).classList.add('hidden');
+            document.getElementById(id).classList.remove('flex');
+        };
+
+        // Date Formatting Helper
+        const formatDate = (timestamp) => {
+            if (!timestamp) return 'N/A';
+            const date = new Date(timestamp);
+            return date.toLocaleString();
+        };
+
+        const generateId = () => Date.now().toString() + Math.random().toString(36).substr(2, 9);
+
+
+        // --- Pet Management and Selection ---
+
+        function renderPetSelector() {
+            const selector = document.getElementById('pet-selector');
+            selector.innerHTML = ''; // Clear existing options
+
+            const petIds = Object.keys(petsData);
+
+            if (petIds.length === 0) {
+                selector.innerHTML = '<option value="" disabled selected>No Pets Added</option>';
+                currentPetId = null;
+                document.getElementById('no-pet-message').classList.remove('hidden');
+                document.getElementById('pet-dashboard').classList.add('hidden');
+                return;
+            }
+
+            // If the currentPetId no longer exists (e.g., deleted), select the first pet or null
+            if (currentPetId && !petsData[currentPetId]) {
+                currentPetId = petIds.length > 0 ? petIds[0] : null;
+            }
+
+
+            // Create options for each pet
+            petIds.forEach(id => {
+                const pet = petsData[id];
+                const option = document.createElement('option');
+                option.value = id;
+                option.textContent = `${pet.name || 'Unnamed Pet'} (${pet.species || 'Unknown'})`;
+                selector.appendChild(option);
+            });
+
+            // Set the selected value
+            if (currentPetId && petsData[currentPetId]) {
+                selector.value = currentPetId;
+            } else if (petIds.length > 0) {
+                // Select the first pet if none is selected
+                currentPetId = petIds[0];
+                selector.value = currentPetId;
+            } else {
+                currentPetId = null;
+            }
+
+            if (currentPetId) {
+                setupPetDashboard();
+            } else {
+                // Show the "No Pets" message if the last pet was deleted
+                document.getElementById('no-pet-message').classList.remove('hidden');
+                document.getElementById('pet-dashboard').classList.add('hidden');
+            }
+        }
+
+        function handlePetSelectionChange() {
+            const selector = document.getElementById('pet-selector');
+            const newPetId = selector.value;
+            if (newPetId && newPetId !== currentPetId) {
+                currentPetId = newPetId;
+                setupPetDashboard();
+                displayMessage(`Switched to ${petsData[currentPetId].name}'s profile.`);
+            } else if (newPetId && !currentPetId) {
+                currentPetId = newPetId;
+                setupPetDashboard();
+            }
+        }
+        document.getElementById('pet-selector').addEventListener('change', handlePetSelectionChange);
+
+        function setupPetDashboard() {
+            if (!currentPetId || !petsData[currentPetId]) return;
+
+            document.getElementById('no-pet-message').classList.add('hidden');
+            document.getElementById('pet-dashboard').classList.remove('hidden');
+
+            loadProfileData(petsData[currentPetId]);
+            renderAllLogsAndSummary();
+            renderCurrentTabContent();
+        }
+
+        function renderAllLogsAndSummary() {
+            const pet = petsData[currentPetId];
+            if (!pet) return;
+
+            // Sort logs before rendering
+            const sortLogs = (logs, key) => logs.sort((a, b) => new Date(b[key]).getTime() - new Date(a[key]).getTime());
+
+            // Render Diet
+            renderMealLogs(sortLogs(pet.logs.meals || [], 'timestamp'), 'meal-history-list');
+            renderDietSummary(pet.logs.meals || []);
+
+            // Render Health (Weights and Symptoms combined)
+            renderCombinedHealthLogs(sortLogs(pet.logs.weights || [], 'timestamp'), sortLogs(pet.logs.symptoms || [], 'timestamp'));
+
+            // Render Reminders
+            renderReminders(sortLogs(pet.logs.reminders || [], 'date'), 'reminder-list');
+        }
+
+        // --- Data Rendering Functions ---
+
+        function loadProfileData(pet) {
+            document.getElementById('profile-name').value = pet.name || '';
+            document.getElementById('profile-species').value = pet.species || '';
+            document.getElementById('profile-breed').value = pet.breed || '';
+            document.getElementById('profile-age').value = pet.age === null ? '' : pet.age;
+            document.getElementById('profile-activity').value = pet.activityLevel || 'Active';
+            document.getElementById('profile-health').value = pet.healthConditions || '';
+            document.getElementById('profile-target-weight').value = pet.targetWeightKg === null ? '' : pet.targetWeightKg;
+            document.getElementById('profile-caloric-goal').value = pet.dailyCaloricGoal === null ? '' : pet.dailyCaloricGoal;
+        }
+
+        function renderMealLogs(logs, listId) {
+            const listEl = document.getElementById(listId);
+            listEl.innerHTML = '';
+
+            const mealLogs = logs.filter(log => log.foodType !== 'Water');
+
+            if (mealLogs.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-400 text-sm">No meals logged yet.</p>';
+                return;
+            }
+
+            mealLogs.slice(0, 10).forEach(log => {
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-center p-3 bg-gray-700 border border-gray-600 rounded-lg';
+                item.innerHTML = `
+                    <div>
+                        <p class="text-sm font-semibold text-gray-100">${log.foodType} (${log.amountGrams}g)</p>
+                        <p class="text-xs text-gray-400">${log.description || 'Meal'}</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-sm font-bold text-green-400">${log.caloriesKcal} kcal</p>
+                        <p class="text-xs text-gray-500">${formatDate(log.timestamp)}</p>
+                    </div>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        function renderDietSummary(logs) {
+            const today = new Date().toDateString();
+            let totalCalories = 0;
+            let totalWater = 0;
+
+            logs.forEach(log => {
+                const logDate = new Date(log.timestamp).toDateString();
+                if (logDate === today) {
+                    if (log.foodType === 'Water') {
+                        totalWater += log.amountGrams;
+                    } else {
+                        totalCalories += log.caloriesKcal || 0;
+                    }
+                }
+            });
+
+            document.getElementById('calories-logged').textContent = totalCalories;
+            document.getElementById('water-logged').textContent = totalWater;
+        }
+
+        function renderCombinedHealthLogs(weightLogs, symptomLogs) {
+            const listEl = document.getElementById('health-log-list');
+            listEl.innerHTML = '';
+
+            const allLogs = [];
+
+            allLogs.push(...weightLogs.map(log => ({ ...log, type: 'Weight', displayTime: new Date(log.timestamp).getTime() })));
+            allLogs.push(...symptomLogs.map(log => ({ ...log, type: 'Symptom', displayTime: new Date(log.timestamp).getTime() })));
+
+            allLogs.sort((a, b) => b.displayTime - a.displayTime);
+
+            if (allLogs.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-400 text-sm">No health events logged yet.</p>';
+                return;
+            }
+
+            allLogs.slice(0, 10).forEach(log => { // Show top 10 recent
+                const item = document.createElement('div');
+                let content = '';
+                let color = 'text-gray-100';
+
+                if (log.type === 'Weight') {
+                    content = `<p class="text-sm font-semibold">${log.weightKg} kg</p>`;
+                    color = 'text-blue-400';
+                } else if (log.type === 'Symptom') {
+                    content = `
+                        <p class="text-sm font-semibold">${log.symptomType} Log</p>
+                        <p class="text-xs text-gray-400">${log.notes || 'No details.'}</p>
+                    `;
+                    if (log.symptomType === 'Activity') {
+                        color = 'text-green-400';
+                    } else if (['Poo', 'Pee', 'Other'].includes(log.symptomType)) {
+                        color = 'text-yellow-400';
+                    } else {
+                        color = 'text-red-400';
+                    }
+                }
+
+                item.className = 'flex justify-between items-center p-3 bg-gray-700 border border-gray-600 rounded-lg';
+                item.innerHTML = `
+                    <div class="${color}">
+                        ${content}
+                    </div>
+                    <p class="text-xs text-gray-500">${formatDate(log.timestamp)}</p>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+
+        function renderReminders(logs, listId) {
+            const listEl = document.getElementById(listId);
+            listEl.innerHTML = '';
+
+            // Filter out completed reminders and sort by upcoming date (ascending)
+            const upcomingReminders = logs.filter(r => !r.isCompleted)
+                .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+            if (upcomingReminders.length === 0) {
+                listEl.innerHTML = '<p class="text-gray-400 text-sm">No upcoming reminders scheduled.</p>';
+                return;
+            }
+
+            upcomingReminders.forEach(log => {
+                const item = document.createElement('div');
+                item.className = 'flex justify-between items-start p-3 bg-gray-700 border border-yellow-600 rounded-lg shadow-sm';
+                item.innerHTML = `
+                    <div class="flex-grow">
+                        <p class="text-sm font-semibold text-gray-100">${log.type}: ${log.description}</p>
+                        <p class="text-xs text-yellow-400 font-medium">Due: ${formatDate(log.date)}</p>
+                    </div>
+                    <button data-id="${log.id}" onclick="markReminderCompleted(this)" class="ml-4 flex-shrink-0 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold px-3 py-1 rounded-full transition duration-150 shadow-md">
+                        Done
+                    </button>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+
+        // --- Chart/Reporting Logic ---
+        let weightChartInstance = null;
+        let calorieChartInstance = null;
+
+        function drawCharts() {
+            if (!currentPetId) return;
+
+            const pet = petsData[currentPetId];
+            const weights = pet.logs.weights || [];
+            const meals = pet.logs.meals || [];
+
+            // 1. Weight Chart Data
+            const weightData = weights.map(w => ({
+                t: new Date(w.timestamp),
+                y: w.weightKg
+            })).sort((a, b) => a.t.getTime() - b.t.getTime());
+
+            const weightLabels = weightData.map(d => d.t.toLocaleDateString());
+            const weightValues = weightData.map(d => d.y);
+
+            // 2. Calorie Chart Data (Aggregate by Day)
+            const dailyCalories = {};
+            meals.forEach(m => {
+                const dateKey = new Date(m.timestamp).toLocaleDateString();
+                dailyCalories[dateKey] = (dailyCalories[dateKey] || 0) + (m.caloriesKcal || 0);
+            });
+
+            const calorieLabels = Object.keys(dailyCalories).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+            const calorieValues = calorieLabels.map(key => dailyCalories[key]);
+
+            const targetCaloricGoal = pet.dailyCaloricGoal;
+            const targetLine = calorieLabels.map(() => targetCaloricGoal);
+
+
+            // Destroy existing charts if they exist
+            if (weightChartInstance) weightChartInstance.destroy();
+            if (calorieChartInstance) calorieChartInstance.destroy();
+
+            const weightCanvas = document.getElementById('weightChart');
+            const calorieCanvas = document.getElementById('calorieChart');
+
+            if (!weightCanvas || !calorieCanvas) return;
+
+
+            // Chart Configuration for Dark Mode
+            const darkChartOptions = {
+                responsive: true,
+                maintainAspectRatio: false, // Set to false to respect container h-64/h-80/h-96
+                scales: {
+                    x: {
+                        ticks: { color: '#9ca3af' },
+                        grid: { color: '#374151' }
+                    },
+                    y: {
+                        beginAtZero: false,
+                        title: { display: true, text: 'Weight (kg)', color: '#d1d5db' },
+                        ticks: { color: '#9ca3af' },
+                        grid: { color: '#374151' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#d1d5db' } }
+                }
+            };
+
+            const darkCalorieOptions = {
+                responsive: true,
+                maintainAspectRatio: false, // Set to false to respect container h-64/h-80/h-96
+                scales: {
+                    x: {
+                        ticks: { color: '#9ca3af' },
+                        grid: { color: '#374151' }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        title: { display: true, text: 'Calories (kcal)', color: '#d1d5db' },
+                        ticks: { color: '#9ca3af' },
+                        grid: { color: '#374151' }
+                    }
+                },
+                plugins: {
+                    legend: { labels: { color: '#d1d5db' } }
+                }
+            };
+
+
+            // Render Weight Chart
+            const weightCtx = weightCanvas.getContext('2d');
+            weightChartInstance = new Chart(weightCtx, {
+                type: 'line',
+                data: {
+                    labels: weightLabels,
+                    datasets: [{
+                        label: 'Weight (kg)',
+                        data: weightValues,
+                        borderColor: '#3b82f6',
+                        backgroundColor: '#3b82f6',
+                        tension: 0.2,
+                        fill: false
+                    }, {
+                        label: 'Target Weight',
+                        data: weightLabels.map(() => pet.targetWeightKg),
+                        borderColor: '#f59e0b',
+                        borderDash: [5, 5],
+                        pointRadius: 0,
+                        backgroundColor: 'transparent'
+                    }]
+                },
+                options: darkChartOptions
+            });
+
+            // Render Calorie Chart
+            const calorieCtx = calorieCanvas.getContext('2d');
+            calorieChartInstance = new Chart(calorieCtx, {
+                type: 'bar',
+                data: {
+                    labels: calorieLabels,
+                    datasets: [
+                        {
+                            label: 'Calories Consumed',
+                            data: calorieValues,
+                            backgroundColor: '#10b981',
+                        },
+                        {
+                            label: 'Daily Goal',
+                            data: targetLine,
+                            type: 'line',
+                            borderColor: '#ef4444',
+                            borderWidth: 2,
+                            pointRadius: 0,
+                            fill: false
+                        }
+                    ]
+                },
+                options: darkCalorieOptions
+            });
+        }
+
+        // Global export function
+        window.exportHealthRecord = () => {
+            if (!currentPetId || !petsData[currentPetId]) return displayMessage("Please select a pet first.", true);
+            const pet = petsData[currentPetId];
+
+            let report = `--- Pet Health Record: ${pet.name || 'N/A'} ---\n\n`;
+
+            // 1. Profile
+            report += "## 🐾 Profile & Goals\n";
+            report += `Name: ${pet.name || 'N/A'}\n`;
+            report += `Species: ${pet.species || 'N/A'}, Breed: ${pet.breed || 'N/A'}\n`;
+            report += `Age: ${pet.age || 'N/A'} years\n`;
+            report += `Activity: ${pet.activityLevel || 'N/A'}\n`;
+            report += `Health/Allergies: ${pet.healthConditions || 'None'}\n`;
+            report += `Target Weight: ${pet.targetWeightKg || 'N/A'} kg\n`;
+            report += `Daily Caloric Goal: ${pet.dailyCaloricGoal || 'N/A'} kcal\n\n`;
+
+            // 2. Recent Weight History
+            report += "## 📈 Recent Weight History\n";
+            const weights = pet.logs.weights || [];
+            if (weights.length > 0) {
+                weights.slice(0, 5).forEach(w => {
+                    report += `- ${formatDate(w.timestamp)}: ${w.weightKg} kg\n`;
+                });
+            } else { report += "No weight logs.\n"; }
+            report += "\n";
+
+            // 3. Recent Diet Logs
+            report += "## 🍎 Recent Diet Logs\n";
+            const meals = pet.logs.meals || [];
+            if (meals.length > 0) {
+                meals.filter(m => m.foodType !== 'Water').slice(0, 5).forEach(m => {
+                    report += `- ${formatDate(m.timestamp)}: ${m.foodType} (${m.caloriesKcal || 0} kcal)\n`;
+                });
+            } else { report += "No meal logs.\n"; }
+            report += "\n";
+
+            // 4. Upcoming Reminders
+            report += "## 🗓️ Upcoming Reminders\n";
+            const reminders = (pet.logs.reminders || []).filter(r => !r.isCompleted);
+            if (reminders.length > 0) {
+                reminders.slice(0, 5).forEach(r => {
+                    report += `- ${formatDate(r.date)}: ${r.type} - ${r.description}\n`;
+                });
+            } else { report += "No upcoming reminders.\n"; }
+            report += "\n";
+
+            const outputEl = document.getElementById('export-output');
+            outputEl.textContent = report;
+            outputEl.classList.remove('hidden');
+            displayMessage("Health record generated successfully below!", false);
+        }
+
+        // --- CRUD Operations ---
+
+        // CREATE: Add New Pet
+        document.getElementById('new-pet-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('pet-name').value.trim();
+            const species = document.getElementById('pet-species').value;
+
+            if (!name || !species) return displayMessage("Name and Species are required.", true);
+
+            const newId = generateId();
+            petsData[newId] = {
+                id: newId,
+                name,
+                species,
+                breed: '',
+                age: null,
+                activityLevel: 'Active',
+                healthConditions: '',
+                targetWeightKg: null,
+                dailyCaloricGoal: 500,
+                createdAt: new Date().toISOString(),
+                logs: { meals: [], weights: [], symptoms: [], reminders: [] }
+            };
+
+            saveData();
+            hideModal('add-pet-modal');
+            e.target.reset();
+            currentPetId = newId; // Automatically switch to the new pet
+            renderPetSelector();
+            displayMessage(`Successfully created profile for ${name}!`);
+        });
+
+        // UPDATE: Save Pet Profile
+        document.getElementById('profile-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+
+            const pet = petsData[currentPetId];
+            const name = document.getElementById('profile-name').value;
+            const ageValue = document.getElementById('profile-age').value;
+            const targetWeightValue = document.getElementById('profile-target-weight').value;
+            const caloricGoalValue = document.getElementById('profile-caloric-goal').value;
+
+            pet.name = name;
+            pet.species = document.getElementById('profile-species').value;
+            pet.breed = document.getElementById('profile-breed').value;
+            pet.age = ageValue ? parseFloat(ageValue) : null;
+            pet.activityLevel = document.getElementById('profile-activity').value;
+            pet.healthConditions = document.getElementById('profile-health').value;
+            pet.targetWeightKg = targetWeightValue ? parseFloat(targetWeightValue) : null;
+            pet.dailyCaloricGoal = caloricGoalValue ? parseInt(caloricGoalValue) : null;
+
+            saveData();
+            renderPetSelector(); // Re-render selector to update pet name/species
+            displayMessage(`${pet.name}'s profile updated successfully!`);
+        });
+
+        // DELETE: Delete Pet Profile
+        window.deletePet = () => {
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+
+            const petName = petsData[currentPetId].name;
+            const isConfirmed = confirm(`Are you sure you want to permanently delete the profile for ${petName}? This action cannot be undone.`);
+
+            if (isConfirmed) {
+                delete petsData[currentPetId];
+                currentPetId = null; // Clear current selection
+                saveData(); // Save the updated pet list
+
+                renderPetSelector(); // Re-render everything
+                displayMessage(`Profile for ${petName} has been successfully deleted.`, false);
+            }
+        };
+
+        // CREATE: Log Meal
+        document.getElementById('meal-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+
+            const mealTypeEl = document.getElementById('meal-type');
+
+            const newMeal = {
+                id: generateId(),
+                timestamp: new Date(document.getElementById('meal-date').value).toISOString(),
+                foodType: mealTypeEl.value,
+                description: mealTypeEl.options[mealTypeEl.selectedIndex].text,
+                amountGrams: parseFloat(document.getElementById('meal-amount').value),
+                caloriesKcal: parseInt(document.getElementById('meal-calories').value),
+            };
+
+            petsData[currentPetId].logs.meals.push(newMeal);
+            saveData();
+            e.target.reset();
+            // Reset to current time after submit
+            const now = new Date();
+            const nowLocal = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.getElementById('meal-date').value = nowLocal;
+            displayMessage('Meal logged successfully.');
+        });
+
+        // CREATE: Log Water
+        window.logWater = () => {
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+            const newWaterLog = {
+                id: generateId(),
+                timestamp: new Date().toISOString(),
+                foodType: 'Water',
+                description: 'Water Intake',
+                amountGrams: 100,
+                caloriesKcal: 0,
+            };
+            petsData[currentPetId].logs.meals.push(newWaterLog);
+            saveData();
+            displayMessage('100ml water logged successfully.');
+        };
+
+        // CREATE: Log Weight
+        document.getElementById('weight-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+
+            const newWeight = {
+                id: generateId(),
+                timestamp: new Date(document.getElementById('weight-date').value).toISOString(),
+                weightKg: parseFloat(document.getElementById('weight-kg').value),
+            };
+
+            petsData[currentPetId].logs.weights.push(newWeight);
+            saveData();
+            e.target.reset();
+            // Reset to current time after submit
+            const now = new Date();
+            const nowLocal = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.getElementById('weight-date').value = nowLocal;
+            displayMessage('Weight logged successfully.');
+        });
+
+        // CREATE: Log Symptom/Activity
+        document.getElementById('symptom-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+
+            const newSymptom = {
+                id: generateId(),
+                timestamp: new Date(document.getElementById('symptom-date').value).toISOString(),
+                symptomType: document.getElementById('symptom-type').value,
+                notes: document.getElementById('symptom-notes').value,
+            };
+
+            petsData[currentPetId].logs.symptoms.push(newSymptom);
+            saveData();
+            e.target.reset();
+            // Reset to current time after submit
+            const now = new Date();
+            const nowLocal = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.getElementById('symptom-date').value = nowLocal;
+            displayMessage('Health event logged successfully.');
+        });
+
+        // CREATE: Log Reminder
+        document.getElementById('reminder-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (!currentPetId) return displayMessage("No pet selected.", true);
+
+            const newReminder = {
+                id: generateId(),
+                date: new Date(document.getElementById('reminder-date').value).toISOString(),
+                type: document.getElementById('reminder-type').value,
+                description: document.getElementById('reminder-description').value,
+                isCompleted: false,
+            };
+
+            petsData[currentPetId].logs.reminders.push(newReminder);
+            saveData();
+            e.target.reset();
+            // Reset to current time after submit
+            const now = new Date();
+            const nowLocal = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+            document.getElementById('reminder-date').value = nowLocal;
+            displayMessage('Reminder set successfully.');
+        });
+
+        // UPDATE: Mark Reminder Completed
+        window.markReminderCompleted = (buttonElement) => {
+            const reminderId = buttonElement.getAttribute('data-id');
+            if (!currentPetId || !reminderId) return;
+
+            const reminders = petsData[currentPetId].logs.reminders;
+            const reminderIndex = reminders.findIndex(r => r.id === reminderId);
+
+            if (reminderIndex > -1) {
+                reminders[reminderIndex].isCompleted = true;
+                saveData();
+                displayMessage('Reminder marked as completed.');
+            } else {
+                displayMessage('Reminder not found.', true);
+            }
+        };
+
+
+        // --- UI Logic: Tabs and Initialization ---
+
+        function renderCurrentTabContent() {
+            // Find the currently active tab (or default to 'profile')
+            const activeTabButton = document.querySelector('.tab-button.active');
+            const activeTab = activeTabButton ? activeTabButton.getAttribute('data-tab') : 'profile';
+
+            // Re-apply rendering logic based on the tab
+            if (activeTab === 'health') {
+                renderCombinedHealthLogs(petsData[currentPetId].logs.weights || [], petsData[currentPetId].logs.symptoms || []);
+            } else if (activeTab === 'reporting') {
+                drawCharts();
+            }
+        }
+
+
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.addEventListener('click', (e) => {
+                // Remove active class from all buttons and content
+                document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+
+                // Add active class to the clicked button
+                e.target.classList.add('active');
+
+                // Show the corresponding tab content
+                const tabName = e.target.getAttribute('data-tab');
+                const contentId = `tab-${tabName}`;
+                document.getElementById(contentId).classList.remove('hidden');
+
+                // Special rendering for specific tabs
+                if (tabName === 'health') {
+                    renderCombinedHealthLogs(petsData[currentPetId].logs.weights || [], petsData[currentPetId].logs.symptoms || []);
+                } else if (tabName === 'reporting') {
+                    drawCharts();
+                }
+            });
+        });
+
+        // Initialization on load
+        window.onload = () => {
+            // 1. Load Data from Local Storage
+            loadData();
+
+            // 2. Initialize date/time inputs
+            const now = new Date();
+            const nowLocal = new Date(now.getTime() - (now.getTimezoneOffset() * 60000)).toISOString().slice(0, 16);
+
+            document.getElementById('meal-date').value = nowLocal;
+            document.getElementById('weight-date').value = nowLocal;
+            document.getElementById('symptom-date').value = nowLocal;
+            document.getElementById('reminder-date').value = nowLocal;
+
+            // 3. Render the pet selector and dashboard
+            renderPetSelector();
+        };
+
+    </script>
+</body>
+
+</html>

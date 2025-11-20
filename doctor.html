@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI PetCare | Vet Messaging</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #00c896;
+            --secondary: #ff6b6b;
+            --dark: #121212;
+            --darker: #0a0a0a;
+            --light: #f5f5f5;
+            --gray: #2a2a2a;
+            --light-gray: #3a3a3a;
+        }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--darker);
+            padding: 20px 0;
+            border-bottom: 1px solid var(--gray);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: var(--primary);
+            font-size: 28px;
+        }
+
+        .logo h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        .user-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: none;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--dark);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--light);
+            border: 1px solid var(--light);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+        }
+
+        .hero h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            color: #ccc;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            gap: 30px;
+            padding: 40px 0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            flex: 1;
+            background-color: var(--darker);
+            border-radius: 15px;
+            padding: 25px;
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 20px;
+            font-size: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .categories {
+            list-style: none;
+        }
+
+        .categories li {
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .categories li:hover {
+            background-color: var(--gray);
+        }
+
+        .categories li.active {
+            background-color: var(--primary);
+            color: var(--dark);
+            font-weight: 600;
+        }
+
+        /* Vet Listings */
+        .vet-listings {
+            flex: 3;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .section-header h2 {
+            font-size: 28px;
+        }
+
+        .search-box {
+            display: flex;
+            background-color: var(--darker);
+            border-radius: 50px;
+            padding: 10px 20px;
+            width: 300px;
+        }
+
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: var(--light);
+            width: 100%;
+            padding: 5px 10px;
+            outline: none;
+        }
+
+        .search-box i {
+            color: var(--primary);
+        }
+
+        .vet-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+
+        .vet-card {
+            background-color: var(--darker);
+            border-radius: 15px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid var(--gray);
+        }
+
+        .vet-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary);
+        }
+
+        .vet-image {
+            height: 200px;
+            background-color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--light);
+            font-size: 60px;
+        }
+
+        .vet-info {
+            padding: 20px;
+        }
+
+        .vet-info h3 {
+            font-size: 20px;
+            margin-bottom: 5px;
+        }
+
+        .vet-specialty {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .vet-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 15px;
+            color: #ffc107;
+        }
+
+        .vet-availability {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .availability {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 14px;
+        }
+
+        .online {
+            color: #4caf50;
+        }
+
+        .offline {
+            color: #f44336;
+        }
+
+        /* Vet Detail Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background-color: var(--darker);
+            max-width: 900px;
+            margin: 50px auto;
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 20px;
+        }
+
+        .vet-detail-header {
+            padding: 30px;
+            background: linear-gradient(135deg, var(--gray) 0%, var(--darker) 100%);
+            display: flex;
+            gap: 25px;
+        }
+
+        .vet-detail-image {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: var(--gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 50px;
+        }
+
+        .vet-detail-info h2 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .vet-detail-specialty {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .vet-detail-rating {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .vet-detail-body {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 30px;
+        }
+
+        .vet-about h3, .vet-contact h3 {
+            margin-bottom: 15px;
+            color: var(--primary);
+            font-size: 20px;
+        }
+
+        .vet-about p {
+            line-height: 1.6;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        .vet-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat {
+            background-color: var(--gray);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .contact-info {
+            list-style: none;
+        }
+
+        .contact-info li {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gray);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-info li:last-child {
+            border-bottom: none;
+        }
+
+        .message-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background-color: var(--primary);
+            color: var(--dark);
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .message-btn:hover {
+            background-color: #00b386;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .vet-detail-body {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .vet-detail-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            nav ul {
+                display: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .vet-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero h2 {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-paw"></i>
+                    <h1>AI PetCare</h1>
+                </div>
+                <nav>
+                    <ul>
+                        <li><a href="index.html"><i class="fas fa-home"></i> Home</a></li>
+                        <li><a href="chatbot.html">AI Assistant</a></li>
+                        <li><a href="diet.html">Nutrition Tracker</a></li>
+                    </ul>
+                </nav>
+                <div class="user-actions">
+                    <button class="btn btn-primary"><i class="fas fa-comment-medical"></i> Start Chat</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Connect with Expert Veterinarians</h2>
+            <p>Our AI-powered platform connects you with over 20 specialized veterinarians ready to provide personalized care for your pets through secure messaging.</p>
+            <button class="btn btn-primary">Find Your Vet <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container">
+        <div class="main-content">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h3><i class="fas fa-filter"></i> Filter by Specialty</h3>
+                <ul class="categories">
+                    <li class="active" data-category="all"><i class="fas fa-dog"></i> All Veterinarians</li>
+                    <li data-category="Cardiology"><i class="fas fa-heartbeat"></i> Cardiology</li>
+                    <li data-category="Neurology"><i class="fas fa-brain"></i> Neurology</li>
+                    <li data-category="Orthopedics"><i class="fas fa-bone"></i> Orthopedics</li>
+                    <li data-category="Dentistry"><i class="fas fa-teeth"></i> Dentistry</li>
+                    <li data-category="Ophthalmology"><i class="fas fa-eye"></i> Ophthalmology</li>
+                    <li data-category="Dermatology"><i class="fas fa-allergies"></i> Dermatology</li>
+                    <li data-category="General Practice"><i class="fas fa-stethoscope"></i> General Practice</li>
+                </ul>
+            </div>
+
+            <!-- Vet Listings -->
+            <div class="vet-listings">
+                <div class="section-header">
+                    <h2>Available Veterinarians</h2>
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="searchInput" placeholder="Search for a veterinarian...">
+                    </div>
+                </div>
+
+                <div class="vet-grid" id="vetGrid">
+                    <!-- Vet cards will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vet Detail Modal -->
+    <div class="modal" id="vetModal">
+        <div class="modal-content">
+            <div class="close-modal" id="closeModal">
+                <i class="fas fa-times"></i>
+            </div>
+            <div class="vet-detail-header">
+                <div class="vet-detail-image">
+                    <i class="fas fa-user-md"></i>
+                </div>
+                <div class="vet-detail-info">
+                    <h2 id="modalVetName">Dr. Sarah Johnson</h2>
+                    <div class="vet-detail-specialty" id="modalVetSpecialty">Cardiology Specialist</div>
+                    <div class="vet-detail-rating">
+                        <div class="stars">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span>4.7 (128 reviews)</span>
+                    </div>
+                    <div class="availability online">
+                        <i class="fas fa-circle"></i> Online - Available for consultation
+                    </div>
+                </div>
+            </div>
+            <div class="vet-detail-body">
+                <div class="vet-about">
+                    <h3>About</h3>
+                    <p id="modalVetAbout">Dr. Sarah Johnson is a board-certified veterinary cardiologist with over 12 years of experience. She specializes in diagnosing and treating heart conditions in both dogs and cats. Dr. Johnson completed her residency at the Animal Medical Center in New York and has published numerous research papers on feline cardiomyopathy.</p>
+                    
+                    <h3>Education & Experience</h3>
+                    <p id="modalVetEducation">Doctor of Veterinary Medicine (DVM) from Cornell University, followed by a residency in Cardiology at the Animal Medical Center. Board certified by the American College of Veterinary Internal Medicine (Cardiology).</p>
+                    
+                    <div class="vet-stats">
+                        <div class="stat">
+                            <div class="stat-value">12+</div>
+                            <div class="stat-label">Years Experience</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">2,500+</div>
+                            <div class="stat-label">Patients Treated</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">98%</div>
+                            <div class="stat-label">Satisfaction Rate</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value">24h</div>
+                            <div class="stat-label">Avg. Response Time</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="vet-contact">
+                    <h3>Contact Information</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-envelope"></i> <span id="modalVetEmail">s.johnson@aipetcare.com</span></li>
+                        <li><i class="fas fa-phone"></i> <span id="modalVetPhone">+1 (555) 123-4567</span></li>
+                        <li><i class="fas fa-map-marker-alt"></i> <span id="modalVetLocation">New York, NY</span></li>
+                        <li><i class="fas fa-clock"></i> <span id="modalVetHours">Mon-Fri: 9am-6pm EST</span></li>
+                    </ul>
+                    <button class="message-btn">
+                        <i class="fas fa-comment-medical"></i> Start Messaging
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Veterinarian data
+        const veterinarians = [
+            {
+                id: 1,
+                name: "Dr. Sarah Johnson",
+                specialty: "Cardiology",
+                rating: 4.7,
+                reviews: 128,
+                available: true,
+                about: "Dr. Sarah Johnson is a board-certified veterinary cardiologist with over 12 years of experience. She specializes in diagnosing and treating heart conditions in both dogs and cats.",
+                education: "Doctor of Veterinary Medicine (DVM) from Cornell University, followed by a residency in Cardiology at the Animal Medical Center.",
+                email: "s.johnson@aipetcare.com",
+                phone: "+1 (555) 123-4567",
+                location: "New York, NY",
+                hours: "Mon-Fri: 9am-6pm EST"
+            },
+            {
+                id: 2,
+                name: "Dr. Michael Chen",
+                specialty: "Neurology",
+                rating: 4.9,
+                reviews: 95,
+                available: true,
+                about: "Dr. Michael Chen is a renowned veterinary neurologist with expertise in treating seizures, spinal cord injuries, and brain disorders in pets.",
+                education: "DVM from University of California, Davis. Completed neurology residency at Colorado State University.",
+                email: "m.chen@aipetcare.com",
+                phone: "+1 (555) 234-5678",
+                location: "San Francisco, CA",
+                hours: "Mon-Thu: 8am-5pm PST"
+            },
+            {
+                id: 3,
+                name: "Dr. Emily Rodriguez",
+                specialty: "Dentistry",
+                rating: 4.8,
+                reviews: 112,
+                available: false,
+                about: "Dr. Emily Rodriguez specializes in veterinary dentistry and oral surgery. She is passionate about preventing dental diseases in pets.",
+                education: "DVM from Texas A&M University. Advanced training in veterinary dentistry at University of Pennsylvania.",
+                email: "e.rodriguez@aipetcare.com",
+                phone: "+1 (555) 345-6789",
+                location: "Austin, TX",
+                hours: "Tue-Sat: 10am-7pm CST"
+            },
+            {
+                id: 4,
+                name: "Dr. James Wilson",
+                specialty: "Orthopedics",
+                rating: 4.6,
+                reviews: 87,
+                available: true,
+                about: "Dr. James Wilson is an orthopedic specialist focusing on joint surgeries, fracture repairs, and mobility issues in dogs and cats.",
+                education: "DVM from Ohio State University. Surgical residency at University of Florida.",
+                email: "j.wilson@aipetcare.com",
+                phone: "+1 (555) 456-7890",
+                location: "Chicago, IL",
+                hours: "Mon-Fri: 8am-6pm CST"
+            },
+            {
+                id: 5,
+                name: "Dr. Lisa Thompson",
+                specialty: "Ophthalmology",
+                rating: 4.9,
+                reviews: 76,
+                available: true,
+                about: "Dr. Lisa Thompson is a veterinary ophthalmologist with special interest in cataract surgery and inherited eye diseases.",
+                education: "DVM from University of Georgia. Ophthalmology residency at University of Wisconsin-Madison.",
+                email: "l.thompson@aipetcare.com",
+                phone: "+1 (555) 567-8901",
+                location: "Seattle, WA",
+                hours: "Mon-Wed, Fri: 9am-5pm PST"
+            },
+            {
+                id: 6,
+                name: "Dr. Robert Kim",
+                specialty: "Dermatology",
+                rating: 4.7,
+                reviews: 103,
+                available: true,
+                about: "Dr. Robert Kim specializes in diagnosing and treating skin conditions, allergies, and ear diseases in pets.",
+                education: "DVM from University of Minnesota. Dermatology residency at North Carolina State University.",
+                email: "r.kim@aipetcare.com",
+                phone: "+1 (555) 678-9012",
+                location: "Boston, MA",
+                hours: "Tue-Sat: 8am-4pm EST"
+            },
+            {
+                id: 7,
+                name: "Dr. Amanda Lee",
+                specialty: "General Practice",
+                rating: 4.8,
+                reviews: 156,
+                available: true,
+                about: "Dr. Amanda Lee provides comprehensive care for pets of all ages, with special interest in preventive medicine and nutrition.",
+                education: "DVM from University of Florida. Additional certification in canine and feline nutrition.",
+                email: "a.lee@aipetcare.com",
+                phone: "+1 (555) 789-0123",
+                location: "Miami, FL",
+                hours: "Mon-Fri: 7am-7pm EST"
+            },
+            {
+                id: 8,
+                name: "Dr. David Martinez",
+                specialty: "Surgery",
+                rating: 4.9,
+                reviews: 92,
+                available: false,
+                about: "Dr. David Martinez is a board-certified veterinary surgeon specializing in soft tissue and minimally invasive procedures.",
+                education: "DVM from University of California, Davis. Surgical residency at University of Pennsylvania.",
+                email: "d.martinez@aipetcare.com",
+                phone: "+1 (555) 890-1234",
+                location: "Los Angeles, CA",
+                hours: "Mon-Thu: 8am-6pm PST"
+            },
+            {
+                id: 9,
+                name: "Dr. Jennifer Brown",
+                specialty: "Internal Medicine",
+                rating: 4.7,
+                reviews: 118,
+                available: true,
+                about: "Dr. Jennifer Brown focuses on complex internal medicine cases including endocrine disorders and gastrointestinal diseases.",
+                education: "DVM from Cornell University. Internal medicine residency at Michigan State University.",
+                email: "j.brown@aipetcare.com",
+                phone: "+1 (555) 901-2345",
+                location: "Philadelphia, PA",
+                hours: "Mon-Fri: 9am-5pm EST"
+            },
+            {
+                id: 10,
+                name: "Dr. Kevin Patel",
+                specialty: "Emergency Care",
+                rating: 4.8,
+                reviews: 134,
+                available: true,
+                about: "Dr. Kevin Patel specializes in emergency and critical care medicine, providing 24/7 support for urgent pet health issues.",
+                education: "DVM from University of Illinois. Emergency and critical care residency at Animal Medical Center, NYC.",
+                email: "k.patel@aipetcare.com",
+                phone: "+1 (555) 012-3456",
+                location: "Houston, TX",
+                hours: "24/7 on-call for emergencies"
+            },
+            {
+                id: 11,
+                name: "Dr. Nicole Green",
+                specialty: "Oncology",
+                rating: 4.9,
+                reviews: 84,
+                available: true,
+                about: "Dr. Nicole Green is a veterinary oncologist dedicated to providing compassionate cancer care for pets using the latest treatments.",
+                education: "DVM from University of Wisconsin. Oncology residency at Colorado State University.",
+                email: "n.green@aipetcare.com",
+                phone: "+1 (555) 123-4567",
+                location: "Denver, CO",
+                hours: "Mon-Fri: 8am-5pm MST"
+            },
+            {
+                id: 12,
+                name: "Dr. Thomas Wright",
+                specialty: "Behavioral Medicine",
+                rating: 4.6,
+                reviews: 97,
+                available: true,
+                about: "Dr. Thomas Wright specializes in diagnosing and treating behavioral issues in pets, including anxiety, aggression, and compulsive disorders.",
+                education: "DVM from University of Pennsylvania. Behavioral medicine residency at Tufts University.",
+                email: "t.wright@aipetcare.com",
+                phone: "+1 (555) 234-5678",
+                location: "Portland, OR",
+                hours: "Tue-Sat: 10am-6pm PST"
+            },
+            {
+                id: 13,
+                name: "Dr. Samantha Clark",
+                specialty: "Radiology",
+                rating: 4.8,
+                reviews: 73,
+                available: false,
+                about: "Dr. Samantha Clark is a veterinary radiologist with expertise in diagnostic imaging including ultrasound, MRI, and CT scans.",
+                education: "DVM from University of Georgia. Radiology residency at University of California, Davis.",
+                email: "s.clark@aipetcare.com",
+                phone: "+1 (555) 345-6789",
+                location: "Phoenix, AZ",
+                hours: "Mon-Fri: 8am-4pm MST"
+            },
+            {
+                id: 14,
+                name: "Dr. Benjamin Taylor",
+                specialty: "Anesthesiology",
+                rating: 4.9,
+                reviews: 68,
+                available: true,
+                about: "Dr. Benjamin Taylor specializes in veterinary anesthesiology and pain management, ensuring safe procedures and comfortable recovery for pets.",
+                education: "DVM from University of Minnesota. Anesthesiology residency at University of Florida.",
+                email: "b.taylor@aipetcare.com",
+                phone: "+1 (555) 456-7890",
+                location: "Atlanta, GA",
+                hours: "Mon-Thu: 7am-3pm EST"
+            },
+            {
+                id: 15,
+                name: "Dr. Olivia Harris",
+                specialty: "Nutrition",
+                rating: 4.7,
+                reviews: 89,
+                available: true,
+                about: "Dr. Olivia Harris is a veterinary nutritionist who develops customized diet plans for pets with specific health conditions and dietary needs.",
+                education: "DVM from Texas A&M University. Nutrition residency at University of California, Davis.",
+                email: "o.harris@aipetcare.com",
+                phone: "+1 (555) 567-8901",
+                location: "San Diego, CA",
+                hours: "Mon-Wed, Fri: 9am-5pm PST"
+            },
+            {
+                id: 16,
+                name: "Dr. William Scott",
+                specialty: "Rehabilitation",
+                rating: 4.8,
+                reviews: 79,
+                available: true,
+                about: "Dr. William Scott specializes in veterinary rehabilitation therapy, helping pets recover from injuries and surgeries through physical therapy.",
+                education: "DVM from University of Illinois. Certified in canine rehabilitation from University of Tennessee.",
+                email: "w.scott@aipetcare.com",
+                phone: "+1 (555) 678-9012",
+                location: "Nashville, TN",
+                hours: "Mon-Fri: 8am-6pm CST"
+            },
+            {
+                id: 17,
+                name: "Dr. Grace Lewis",
+                specialty: "Exotic Animals",
+                rating: 4.9,
+                reviews: 102,
+                available: true,
+                about: "Dr. Grace Lewis specializes in the care of exotic pets including birds, reptiles, and small mammals.",
+                education: "DVM from University of California, Davis. Additional training in exotic animal medicine.",
+                email: "g.lewis@aipetcare.com",
+                phone: "+1 (555) 789-0123",
+                location: "Orlando, FL",
+                hours: "Tue-Sat: 9am-5pm EST"
+            },
+            {
+                id: 18,
+                name: "Dr. Daniel White",
+                specialty: "Preventive Care",
+                rating: 4.7,
+                reviews: 145,
+                available: true,
+                about: "Dr. Daniel White focuses on preventive medicine, vaccinations, and wellness exams to keep pets healthy throughout their lives.",
+                education: "DVM from University of Missouri. Additional certification in preventive medicine.",
+                email: "d.white@aipetcare.com",
+                phone: "+1 (555) 890-1234",
+                location: "Dallas, TX",
+                hours: "Mon-Fri: 7am-7pm CST"
+            },
+            {
+                id: 19,
+                name: "Dr. Sophia King",
+                specialty: "Geriatric Care",
+                rating: 4.8,
+                reviews: 94,
+                available: true,
+                about: "Dr. Sophia King specializes in the care of senior pets, managing age-related conditions and improving quality of life for older animals.",
+                education: "DVM from University of Pennsylvania. Additional training in geriatric veterinary medicine.",
+                email: "s.king@aipetcare.com",
+                phone: "+1 (555) 901-2345",
+                location: "Washington, DC",
+                hours: "Mon-Thu: 9am-5pm EST"
+            },
+            {
+                id: 20,
+                name: "Dr. Christopher Hall",
+                specialty: "Sports Medicine",
+                rating: 4.6,
+                reviews: 81,
+                available: false,
+                about: "Dr. Christopher Hall specializes in sports medicine and conditioning for working dogs and athletic pets.",
+                education: "DVM from Colorado State University. Additional certification in canine sports medicine.",
+                email: "c.hall@aipetcare.com",
+                phone: "+1 (555) 012-3456",
+                location: "Salt Lake City, UT",
+                hours: "Mon-Fri: 8am-4pm MST"
+            }
+        ];
+
+        // Function to generate vet cards
+        function generateVetCards(vets = veterinarians) {
+            const vetGrid = document.getElementById('vetGrid');
+            vetGrid.innerHTML = '';
+
+            vets.forEach(vet => {
+                const vetCard = document.createElement('div');
+                vetCard.className = 'vet-card';
+                vetCard.setAttribute('data-id', vet.id);
+                
+                vetCard.innerHTML = `
+                    <div class="vet-image">
+                        <i class="fas fa-user-md"></i>
+                    </div>
+                    <div class="vet-info">
+                        <h3>${vet.name}</h3>
+                        <div class="vet-specialty">
+                            <i class="fas fa-stethoscope"></i> ${vet.specialty}
+                        </div>
+                        <div class="vet-rating">
+                            <div class="stars">
+                                ${generateStars(vet.rating)}
+                            </div>
+                            <span>${vet.rating} (${vet.reviews} reviews)</span>
+                        </div>
+                        <div class="vet-availability">
+                            <div class="availability ${vet.available ? 'online' : 'offline'}">
+                                <i class="fas fa-circle"></i> ${vet.available ? 'Available Now' : 'Currently Offline'}
+                            </div>
+                            <button class="btn btn-primary">Message</button>
+                        </div>
+                    </div>
+                `;
+                
+                vetGrid.appendChild(vetCard);
+                
+                // Add click event to open modal
+                vetCard.addEventListener('click', () => openVetModal(vet.id));
+            });
+        }
+
+        // Function to generate star ratings
+        function generateStars(rating) {
+            let stars = '';
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            const emptyStars = 5 - Math.ceil(rating);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+
+        // Function to open vet modal
+        function openVetModal(vetId) {
+            const vet = veterinarians.find(v => v.id === vetId);
+            if (!vet) return;
+            
+            document.getElementById('modalVetName').textContent = vet.name;
+            document.getElementById('modalVetSpecialty').textContent = vet.specialty + ' Specialist';
+            document.getElementById('modalVetAbout').textContent = vet.about;
+            document.getElementById('modalVetEducation').textContent = vet.education;
+            document.getElementById('modalVetEmail').textContent = vet.email;
+            document.getElementById('modalVetPhone').textContent = vet.phone;
+            document.getElementById('modalVetLocation').textContent = vet.location;
+            document.getElementById('modalVetHours').textContent = vet.hours;
+            
+            // Update stars in modal
+            const starsContainer = document.querySelector('.vet-detail-rating .stars');
+            starsContainer.innerHTML = generateStars(vet.rating);
+            
+            // Update availability in modal
+            const availabilityElement = document.querySelector('.vet-detail-info .availability');
+            availabilityElement.className = `availability ${vet.available ? 'online' : 'offline'}`;
+            availabilityElement.innerHTML = `<i class="fas fa-circle"></i> ${vet.available ? 'Online - Available for consultation' : 'Offline - Check back later'}`;
+            
+            document.getElementById('vetModal').style.display = 'block';
+        }
+
+        // Close modal when clicking the X
+        document.getElementById('closeModal').addEventListener('click', () => {
+            document.getElementById('vetModal').style.display = 'none';
+        });
+
+        // Close modal when clicking outside the modal content
+        window.addEventListener('click', (e) => {
+            const modal = document.getElementById('vetModal');
+            if (e.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Filter functionality
+        document.querySelectorAll('.categories li').forEach(item => {
+            item.addEventListener('click', function() {
+                // Remove active class from all items
+                document.querySelectorAll('.categories li').forEach(li => {
+                    li.classList.remove('active');
+                });
+                
+                // Add active class to clicked item
+                this.classList.add('active');
+                
+                const category = this.getAttribute('data-category');
+                
+                if (category === 'all') {
+                    generateVetCards();
+                } else {
+                    const filteredVets = veterinarians.filter(vet => vet.specialty === category);
+                    generateVetCards(filteredVets);
+                }
+            });
+        });
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            if (searchTerm === '') {
+                generateVetCards();
+                return;
+            }
+            
+            const filteredVets = veterinarians.filter(vet => 
+                vet.name.toLowerCase().includes(searchTerm) || 
+                vet.specialty.toLowerCase().includes(searchTerm)
+            );
+            
+            generateVetCards(filteredVets);
+        });
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            generateVetCards();
+        });
+    </script>
+</body>
+</html>

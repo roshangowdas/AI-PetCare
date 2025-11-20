@@ -1,0 +1,362 @@
+/* --- Global & Dark Theme Reset --- */
+:root {
+    --color-background-primary: #121212;
+    --color-background-secondary: #1f1f1f;
+    --color-text-primary: #ffffff;
+    --color-text-secondary: #b3b3b3;
+    --color-accent: #03dac6; /* Teal */
+    --color-card-background: #2c2c2c;
+    --color-hover: #3a3a3a;
+    --color-shadow: rgba(0, 0, 0, 0.4);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Arial', sans-serif;
+    background-color: var(--color-background-primary);
+    color: var(--color-text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+a {
+    color: var(--color-accent);
+    text-decoration: none;
+}
+
+/* --- Heading Section --- */
+.heading {
+    padding: 30px 20px;
+    text-align: center;
+}
+
+.heading .logo {
+    width: 100px;
+    height: 90px;
+    display: block;
+    margin: 0 auto 10px; /* Center and add space */
+}
+
+.heading h1 {
+    font-size: 2.5em;
+    margin-bottom: 5px;
+    color: var(--color-accent);
+}
+
+.heading h2 {
+    font-size: 1.1em;
+    color: var(--color-text-secondary);
+    font-weight: normal;
+}
+
+/* --- Main Features Grid --- */
+.home {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+    gap: 20px;
+    padding: 20px;
+    flex-grow: 1;
+}
+
+.feature {
+    background-color: var(--color-card-background);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.feature a {
+    display: block;
+    color: inherit;
+}
+
+.feature:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px var(--color-shadow);
+    background-color: var(--color-hover);
+}
+
+.feature-image {
+    width: 100px;
+    height: 60px;
+    margin-bottom: 10px;
+}
+
+.feature h3 {
+    font-size: 1.2em;
+    margin-bottom: 5px;
+    color: var(--color-accent);
+}
+
+.feature p {
+    font-size: 0.9em;
+    color: var(--color-text-secondary);
+}
+
+/* --- Footer --- */
+footer {
+    position: sticky; 
+    bottom: 0;
+    width: 100%;
+    background-color: var(--color-card-background);
+    border-top: 1px solid var(--color-hover);
+    z-index: 1000;
+}
+
+.footer-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.footer-icon {
+    width: 50px;
+    height: 40px;
+    transition: transform 0.2s;
+    
+}
+
+.footer-nav a, .footer-nav button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px;
+    transition: background-color 0.2s;
+}
+
+.footer-icon:hover {
+    transform: scale(1.1);
+}
+
+/* --- Overlays & Modals (Hidden by default) --- */
+.overlay, .modal {
+    display: none; 
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.95);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
+}
+
+/* Scanner Interface Styling (Mobile Camera Interface) */
+#scanner-interface.show {
+    display: flex;
+}
+
+.scanner-box {
+    width: 90%;
+    max-width: 400px;
+    height: 60vh;
+    border: 3px solid var(--color-accent);
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+}
+
+#camera-feed {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.scanner-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+    animation: scan 2s infinite alternate;
+}
+
+@keyframes scan {
+    from { top: 0; }
+    to { top: calc(100% - 3px); }
+}
+
+.scan-text {
+    position: absolute;
+    bottom: 15px;
+    width: 100%;
+    text-align: center;
+    color: var(--color-accent);
+    font-size: 1.1em;
+    text-shadow: 0 0 5px black;
+}
+
+.close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: rgba(0, 0, 0, 0.5);
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Modal Styling */
+.modal.show {
+    display: flex;
+}
+
+.modal-content {
+    background-color: var(--color-card-background);
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 5px 25px var(--color-shadow);
+    width: 90%;
+    max-width: 350px;
+    text-align: center;
+    position: relative;
+}
+
+.close-button {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    font-size: 1.5em;
+    font-weight: bold;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+}
+
+.modal-content h3 {
+    color: var(--color-accent);
+    margin-bottom: 20px;
+}
+
+.modal-content button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 15px;
+    border: none;
+    border-radius: 8px;
+    background-color: var(--color-accent);
+    color: var(--color-background-primary);
+    font-size: 1.1em;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#cancel-action-btn {
+    background-color: var(--color-hover);
+    color: var(--color-text-primary);
+}
+
+.modal-content button:hover {
+    filter: brightness(1.2);
+}
+
+/* Profile Section Styling */
+#profile-form input, 
+#login-form input, 
+#signup-form input {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border: 1px solid var(--color-hover);
+    border-radius: 5px;
+    background-color: var(--color-background-primary);
+    color: var(--color-text-primary);
+}
+
+.user-info {
+    margin-top: 20px;
+}
+
+.user-info p {
+    font-size: 1.1em;
+    margin: 10px 0;
+    text-align: left;
+}
+.user-info span {
+    font-weight: bold;
+    color: var(--color-accent);
+}
+#logout-btn {
+    background-color: #ff4d4d;
+    color: white;
+    margin-top: 20px;
+}
+
+/* New Auth Switcher Styling */
+#auth-switcher {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 10px;
+}
+
+#auth-switcher button {
+    width: 45%;
+    padding: 8px;
+    background-color: var(--color-hover);
+    color: var(--color-text-primary);
+    border: none;
+    font-size: 1em;
+    margin-bottom: 0; 
+}
+
+#auth-switcher button.active {
+    background-color: var(--color-accent);
+    color: var(--color-background-primary);
+    font-weight: bold;
+}
+
+#login-form, #signup-form {
+    transition: opacity 0.3s;
+}
+
+#login-form button[type="submit"], #signup-form button[type="submit"] {
+    margin-top: 15px;
+    margin-bottom: 0;
+}
+
+/* --- Responsiveness (Mobile last, but applies to all) --- */
+@media (max-width: 600px) {
+    .heading h1 {
+        font-size: 2em;
+    }
+    .heading h2 {
+        font-size: 1em;
+    }
+    .home {
+        grid-template-columns: 1fr; 
+        padding: 10px;
+        gap: 15px;
+    }
+    .feature {
+        padding: 15px;
+    }
+    /* Further reduced size on mobile for a tiny carousel */
+    .pet-image {
+        width: 75px; 
+        height: 75px;
+    }
+    /* Reduced gap on mobile */
+    .pet-track {
+        gap: 10px;
+    }
+    .footer-icon {
+        padding-top: 10px;
+        width: 50px;
+        height: 40px;
+    }
+}

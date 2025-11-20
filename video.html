@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PetCare AI - Direct Vet Consult</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+    <style>
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000; /* Black for track */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1a1a1a; /* Dark gray for thumb */
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #333333; /* Lighter gray on hover */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.3s;
+        }
+        /* Custom focus ring for better visibility in dark mode */
+        .custom-focus:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5); /* Blue focus ring */
+        }
+        /* Animation for modal */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-dark': '#000000', /* Black */
+                        'secondary-dark': '#0a0a0a', /* Very dark gray */
+                        'accent': '#3b82f6', /* Blue 500 */
+                        'accent-light': '#60a5fa', /* Blue 400 */
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-primary-dark text-gray-100 min-h-screen">
+
+    <div id="app" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Header -->
+        <header class="mb-10 p-6 bg-secondary-dark rounded-xl shadow-lg flex flex-col md:flex-row justify-between items-center border border-gray-800">
+            <h1 class="text-3xl font-extrabold text-accent-light tracking-wide">
+                <span class="text-accent">AI</span> Pet Consult
+            </h1>
+            <div class="mt-4 md:mt-0 text-right">
+                <p class="text-sm font-semibold text-gray-300">Virtual Consult Hotline</p>
+                <p id="video-conference-hotline" class="text-2xl font-bold text-green-400">
+                    +1-800-VET-CONF
+                </p>
+                <p class="text-xs text-gray-400">Available 24/7 for urgent care video calls.</p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- Category Filter Buttons -->
+            <div id="category-filters" class="mb-8 flex flex-wrap gap-3 p-4 bg-secondary-dark rounded-lg shadow-inner border border-gray-800">
+                <button onclick="filterVets('All')" class="category-btn bg-accent text-white px-5 py-2 rounded-full font-medium text-sm transition duration-200 hover:bg-blue-600 custom-focus">
+                    All Specialties
+                </button>
+            </div>
+
+            <!-- Vet List Grid -->
+            <div id="vet-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Vet Cards will be injected here by JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Vet Profile Modal (Hidden by default) -->
+    <div id="vet-modal" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-secondary-dark rounded-xl shadow-2xl w-full max-w-lg p-6 relative transform transition-all scale-100 border border-gray-800 fade-in">
+            <!-- Close Button -->
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-400 transition-colors custom-focus rounded-full p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <div id="modal-content" class="text-gray-100">
+                <!-- Profile details will be injected here -->
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-gray-700">
+                <button id="schedule-video-btn" class="w-full bg-accent text-white py-3 rounded-lg font-bold text-lg hover:bg-blue-600 transition duration-200 custom-focus">
+                    Schedule Video Conference
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schedule Modal (Hidden by default) -->
+    <div id="schedule-modal" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-secondary-dark rounded-xl shadow-2xl w-full max-w-md p-6 relative transform transition-all scale-100 border border-gray-800 fade-in">
+            <!-- Close Button -->
+            <button onclick="closeScheduleModal()" class="absolute top-4 right-4 text-gray-400 hover:text-red-400 transition-colors custom-focus rounded-full p-2">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <h2 class="text-2xl font-bold text-accent-light mb-6">Schedule Video Conference</h2>
+            
+            <form id="schedule-form" class="space-y-4">
+                <div>
+                    <label for="pet-name" class="block text-sm font-medium text-gray-300 mb-1">Pet Name</label>
+                    <input type="text" id="pet-name" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-accent focus:border-transparent custom-focus">
+                </div>
+                
+                <div>
+                    <label for="pet-type" class="block text-sm font-medium text-gray-300 mb-1">Pet Type</label>
+                    <select id="pet-type" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-accent focus:border-transparent custom-focus">
+                        <option value="">Select pet type</option>
+                        <option value="Dog">Dog</option>
+                        <option value="Cat">Cat</option>
+                        <option value="Bird">Bird</option>
+                        <option value="Reptile">Reptile</option>
+                        <option value="Small Mammal">Small Mammal</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="date" class="block text-sm font-medium text-gray-300 mb-1">Date</label>
+                    <input type="date" id="date" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-accent focus:border-transparent custom-focus">
+                </div>
+                
+                <div>
+                    <label for="time" class="block text-sm font-medium text-gray-300 mb-1">Time</label>
+                    <select id="time" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-accent focus:border-transparent custom-focus">
+                        <option value="">Select time</option>
+                        <option value="09:00">09:00 AM</option>
+                        <option value="10:00">10:00 AM</option>
+                        <option value="11:00">11:00 AM</option>
+                        <option value="12:00">12:00 PM</option>
+                        <option value="13:00">01:00 PM</option>
+                        <option value="14:00">02:00 PM</option>
+                        <option value="15:00">03:00 PM</option>
+                        <option value="16:00">04:00 PM</option>
+                        <option value="17:00">05:00 PM</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="reason" class="block text-sm font-medium text-gray-300 mb-1">Reason for Consultation</label>
+                    <textarea id="reason" rows="3" required class="w-full bg-gray-900 border border-gray-700 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-accent focus:border-transparent custom-focus"></textarea>
+                </div>
+                
+                <div class="pt-4">
+                    <button type="submit" class="w-full bg-green-600 text-white py-3 rounded-lg font-bold text-lg hover:bg-green-700 transition duration-200 custom-focus">
+                        Confirm Schedule
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Success Modal (Hidden by default) -->
+    <div id="success-modal" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-secondary-dark rounded-xl shadow-2xl w-full max-w-md p-6 relative transform transition-all scale-100 border border-gray-800 fade-in text-center">
+            <div class="text-green-500 mb-4">
+                <svg class="w-16 h-16 mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <h2 class="text-2xl font-bold text-accent-light mb-4">Appointment Scheduled!</h2>
+            <p class="text-gray-300 mb-6">Your video conference has been successfully scheduled. You will receive a confirmation email shortly.</p>
+            <button onclick="closeSuccessModal()" class="w-full bg-accent text-white py-3 rounded-lg font-bold text-lg hover:bg-blue-600 transition duration-200 custom-focus">
+                Close
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data for 20+ Vet Doctors
+        const vets = [
+            { id: 1, name: "Dr. Evelyn Reed", specialty: "Canine Orthopedics", category: "Dog", rating: 4.9, bio: "Advanced surgical techniques for canine mobility.", availability: "Mon-Fri, 10:00 - 18:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20ER" },
+            { id: 2, name: "Dr. Alex Johnson", specialty: "Feline Internal Medicine", category: "Cat", rating: 4.8, bio: "Expert in complex internal disorders of cats and geriatric care.", availability: "Tue-Sat, 09:00 - 17:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20AJ" },
+            { id: 3, name: "Dr. Maya Singh", specialty: "Avian & Exotic Vet", category: "Exotic", rating: 4.7, bio: "Focus on birds, reptiles, and small mammals like ferrets.", availability: "Mon, Wed, Fri, 11:00 - 19:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20MS" },
+            { id: 4, name: "Dr. Ben Carter", specialty: "Veterinary Dermatology", category: "Skin & Coat", rating: 4.6, bio: "Treating chronic skin allergies and ear infections across species.", availability: "Mon-Thu, 08:00 - 16:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20BC" },
+            { id: 5, name: "Dr. Chloe Davies", specialty: "Ophthalmology", category: "Eye Care", rating: 4.9, bio: "Specializing in cataract surgery and eye health maintenance.", availability: "Wed-Sun, 10:00 - 19:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20CD" },
+            { id: 6, name: "Dr. Omar Khan", specialty: "Equine Dentistry", category: "Horse", rating: 4.5, bio: "Advanced dental procedures for horses and large livestock.", availability: "Tue-Fri, 07:00 - 15:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20OK" },
+            { id: 7, name: "Dr. Sophie Lee", specialty: "Small Animal Cardiology", category: "Dog", rating: 5.0, bio: "Leading expert in heart disease diagnosis and management for dogs.", availability: "Mon-Sat, 12:00 - 20:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20SL" },
+            { id: 8, name: "Dr. Kenji Tanaka", specialty: "Reptile Medicine", category: "Exotic", rating: 4.7, bio: "Expert care for snakes, lizards, and turtles, including surgical repair.", availability: "Thu-Mon, 13:00 - 21:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20KT" },
+            { id: 9, name: "Dr. Hannah White", specialty: "Feline Behavioural", category: "Cat", rating: 4.8, bio: "Addressing aggression, spraying, and anxiety issues in felines.", availability: "Mon, Tue, Thu, 09:00 - 15:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20HW" },
+            { id: 10, name: "Dr. Ethan Bell", specialty: "Canine Rehabilitation", category: "Dog", rating: 4.6, bio: "Post-operative physical therapy and pain management for dogs.", availability: "Tue-Sun, 10:00 - 18:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20EB" },
+            { id: 11, name: "Dr. Olivia Rodriguez", specialty: "Dental Surgery", category: "Dental", rating: 4.9, bio: "Advanced dental extractions and preventative periodontal care.", availability: "Mon-Fri, 08:30 - 17:30", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20OR" },
+            { id: 12, name: "Dr. Finn Kelly", specialty: "Rabbit and Rodent Care", category: "Exotic", rating: 4.7, bio: "Specialist care for small pocket pets, including dentistry.", availability: "Wed-Sun, 14:00 - 22:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20FK" },
+            { id: 13, name: "Dr. Grace Chen", specialty: "Oncology (Dog & Cat)", category: "Oncology", rating: 4.8, bio: "Treating pet cancers with chemotherapy and holistic management plans.", availability: "Mon-Sat, 09:30 - 18:30", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20GC" },
+            { id: 14, name: "Dr. Noah Patel", specialty: "Veterinary Nutrition", category: "Nutrition", rating: 4.9, bio: "Creating custom diet plans for pets with complex health needs.", availability: "Tue-Fri, 11:00 - 17:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20NP" },
+            { id: 15, name: "Dr. Zara Williams", specialty: "Canine Internal Medicine", category: "Dog", rating: 4.5, bio: "Focus on diagnostic imaging and treatment of internal organ issues in dogs.", availability: "Mon-Fri, 10:00 - 18:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20ZW" },
+            { id: 16, name: "Dr. Liam Scott", specialty: "Feline Nephrology", category: "Cat", rating: 4.9, bio: "Kidney disease management and feline specific urinary tract care.", availability: "Sat-Wed, 08:00 - 16:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20LS" },
+            { id: 17, name: "Dr. Priya Sharma", specialty: "Regenerative Medicine", category: "Dog", rating: 4.7, bio: "Utilizing stem cell therapy for joint and tendon injuries.", availability: "Tue-Sat, 09:00 - 17:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20PS" },
+            { id: 18, name: "Dr. Jason Kim", specialty: "Pocket Pet Wellness", category: "Exotic", rating: 4.6, bio: "Preventative care and routine check-ups for hamsters, gerbils, and mice.", availability: "Mon, Wed, Fri, 11:00 - 19:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20JK" },
+            { id: 19, name: "Dr. Michelle Tye", specialty: "Senior Cat Care", category: "Cat", rating: 5.0, bio: "Dedicated to improving the quality of life for elderly cats.", availability: "Mon-Thu, 08:00 - 16:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20MT" },
+            { id: 20, name: "Dr. Sam Riley", specialty: "Emergency and Critical Care", category: "Emergency", rating: 4.9, bio: "Available for critical cases and immediate virtual consultation.", availability: "24/7 On-Call (Virtual)", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20SR" },
+            { id: 21, name: "Dr. Ivan Volkov", specialty: "Canine Ophthalmology", category: "Dog", rating: 4.8, bio: "Focus on surgical correction of canine eye disorders.", availability: "Mon-Fri, 10:00 - 17:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20IV" },
+            { id: 22, name: "Dr. Rita Vasquez", specialty: "Advanced Pain Management", category: "Pain Management", rating: 4.7, bio: "Holistic and pharmacological approaches to chronic pet pain.", availability: "Tue-Sat, 09:00 - 18:00", photo: "https://placehold.co/100x100/0a0a0a/60a5fa?text=DR%20RV" }
+        ];
+
+        // Unique categories from the vet data
+        const categories = [...new Set(vets.map(vet => vet.category))];
+
+        let currentActiveCategory = 'All';
+        let selectedVetId = null;
+
+        /**
+         * Renders the category filter buttons dynamically.
+         */
+        function renderCategories() {
+            const filterContainer = document.getElementById('category-filters');
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.textContent = category;
+                button.setAttribute('onclick', `filterVets('${category}')`);
+                button.className = 'category-btn bg-gray-800 text-gray-200 px-5 py-2 rounded-full font-medium text-sm transition duration-200 hover:bg-gray-700 custom-focus';
+                filterContainer.appendChild(button);
+            });
+        }
+
+        /**
+         * Filters the vet list and updates the UI.
+         * @param {string} category - The category to filter by ('All' or a specific specialty).
+         */
+        function filterVets(category) {
+            currentActiveCategory = category;
+            const filteredVets = category === 'All' ? vets : vets.filter(vet => vet.category === category);
+            renderVetCards(filteredVets);
+            updateActiveButton(category);
+        }
+
+        /**
+         * Updates the visual state of the category filter buttons.
+         * @param {string} activeCategory - The currently active category.
+         */
+        function updateActiveButton(activeCategory) {
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                if (btn.textContent.trim() === activeCategory) {
+                    btn.className = 'category-btn bg-accent text-white px-5 py-2 rounded-full font-medium text-sm transition duration-200 hover:bg-blue-600 custom-focus';
+                } else {
+                    btn.className = 'category-btn bg-gray-800 text-gray-200 px-5 py-2 rounded-full font-medium text-sm transition duration-200 hover:bg-gray-700 custom-focus';
+                }
+            });
+        }
+
+        /**
+         * Renders the vet profile cards into the main list.
+         * @param {Array<Object>} vetList - The list of vets to display.
+         */
+        function renderVetCards(vetList) {
+            const vetListContainer = document.getElementById('vet-list');
+            vetListContainer.innerHTML = ''; // Clear previous cards
+
+            if (vetList.length === 0) {
+                vetListContainer.innerHTML = '<p class="text-gray-400 col-span-full text-center py-10">No doctors found in this category.</p>';
+                return;
+            }
+
+            vetList.forEach(vet => {
+                const card = document.createElement('div');
+                card.className = 'bg-secondary-dark p-5 rounded-xl shadow-xl hover:shadow-accent/50 transition duration-300 cursor-pointer border border-gray-800 hover:border-accent/50';
+                card.setAttribute('onclick', `showVetProfile(${vet.id})`);
+
+                card.innerHTML = `
+                    <div class="flex items-start space-x-4">
+                        <img src="${vet.photo}" alt="${vet.name}" class="w-16 h-16 rounded-full object-cover border-2 border-accent-light">
+                        <div class="flex-grow">
+                            <h3 class="text-xl font-bold text-accent-light">${vet.name}</h3>
+                            <p class="text-sm text-gray-400 mb-1">${vet.specialty}</p>
+                            <span class="inline-block bg-blue-900 text-xs font-semibold text-accent-light px-3 py-1 rounded-full">${vet.category}</span>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-sm">
+                        <p class="text-gray-300 truncate">${vet.bio}</p>
+                        <div class="flex justify-between items-center mt-3">
+                            <span class="text-yellow-400 font-bold flex items-center">
+                                <svg class="w-4 h-4 mr-1 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.5 3 1.5-6.5-5-4.5h6.5l2.5-6.5 2.5 6.5h6.5l-5 4.5 1.5 6.5z"></path></svg>
+                                ${vet.rating}
+                            </span>
+                            <span class="text-green-400 font-medium">${vet.availability.split(',')[0].trim()}</span>
+                        </div>
+                    </div>
+                `;
+                vetListContainer.appendChild(card);
+            });
+        }
+
+        /**
+         * Displays the detailed profile modal for a specific vet.
+         * @param {number} vetId - The ID of the vet.
+         */
+        function showVetProfile(vetId) {
+            selectedVetId = vetId;
+            const vet = vets.find(v => v.id === vetId);
+            if (!vet) return;
+
+            const modalContent = document.getElementById('modal-content');
+            modalContent.innerHTML = `
+                <h2 class="text-3xl font-extrabold text-accent-light mb-4">${vet.name}</h2>
+                <div class="flex items-center mb-6 border-b border-gray-700 pb-4">
+                    <img src="${vet.photo}" alt="${vet.name}" class="w-24 h-24 rounded-full object-cover border-4 border-accent">
+                    <div class="ml-4">
+                        <p class="text-xl font-semibold text-gray-300">${vet.specialty}</p>
+                        <span class="inline-block bg-blue-900 text-sm font-bold text-accent-light px-4 py-1 rounded-full mt-1">${vet.category} Expert</span>
+                        <div class="text-yellow-400 font-bold flex items-center mt-2">
+                            <svg class="w-5 h-5 mr-1 fill-current" viewBox="0 0 20 20"><path d="M10 15l-5.5 3 1.5-6.5-5-4.5h6.5l2.5-6.5 2.5 6.5h6.5l-5 4.5 1.5 6.5z"></path></svg>
+                            ${vet.rating} out of 5.0
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <p class="font-bold text-gray-400">Biography:</p>
+                        <p class="text-gray-200">${vet.bio}</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-400">Virtual Availability:</p>
+                        <p class="text-green-400">${vet.availability}</p>
+                    </div>
+                    <div>
+                        <p class="font-bold text-gray-400">Direct Video Conference Line:</p>
+                        <p class="text-2xl font-extrabold text-green-500">${document.getElementById('video-conference-hotline').textContent}</p>
+                    </div>
+                </div>
+            `;
+            document.getElementById('vet-modal').classList.remove('hidden');
+        }
+
+        /**
+         * Hides the profile modal.
+         */
+        function closeModal() {
+            document.getElementById('vet-modal').classList.add('hidden');
+        }
+
+        /**
+         * Shows the schedule modal.
+         */
+        function showScheduleModal() {
+            document.getElementById('schedule-modal').classList.remove('hidden');
+        }
+
+        /**
+         * Hides the schedule modal.
+         */
+        function closeScheduleModal() {
+            document.getElementById('schedule-modal').classList.add('hidden');
+        }
+
+        /**
+         * Shows the success modal.
+         */
+        function showSuccessModal() {
+            document.getElementById('success-modal').classList.remove('hidden');
+        }
+
+        /**
+         * Hides the success modal.
+         */
+        function closeSuccessModal() {
+            document.getElementById('success-modal').classList.add('hidden');
+            closeModal();
+        }
+
+        /**
+         * Saves the schedule data.
+         */
+        function saveScheduleData(scheduleData) {
+            // In a real application, this would send data to a server
+            // For now, we'll just log it and store in localStorage
+            console.log('Saving schedule data:', scheduleData);
+            localStorage.setItem('lastAppointment', JSON.stringify(scheduleData));
+            
+            // Show success message
+            showSuccessModal();
+        }
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCategories();
+            filterVets('All');
+
+            // Set minimum date to today for the date picker
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('date').min = today;
+
+            // Close modal when clicking outside
+            document.getElementById('vet-modal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('vet-modal')) {
+                    closeModal();
+                }
+            });
+
+            // Close schedule modal when clicking outside
+            document.getElementById('schedule-modal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('schedule-modal')) {
+                    closeScheduleModal();
+                }
+            });
+
+            // Close success modal when clicking outside
+            document.getElementById('success-modal').addEventListener('click', (e) => {
+                if (e.target === document.getElementById('success-modal')) {
+                    closeSuccessModal();
+                }
+            });
+
+            // Add event listener for schedule video button
+            document.getElementById('schedule-video-btn').addEventListener('click', () => {
+                closeModal();
+                showScheduleModal();
+            });
+
+            // Handle schedule form submission
+            document.getElementById('schedule-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const vet = vets.find(v => v.id === selectedVetId);
+                if (!vet) return;
+                
+                const scheduleData = {
+                    vetId: selectedVetId,
+                    vetName: vet.name,
+                    petName: document.getElementById('pet-name').value,
+                    petType: document.getElementById('pet-type').value,
+                    date: document.getElementById('date').value,
+                    time: document.getElementById('time').value,
+                    reason: document.getElementById('reason').value,
+                    timestamp: new Date().toISOString()
+                };
+                
+                saveScheduleData(scheduleData);
+                closeScheduleModal();
+            });
+        });
+    </script>
+</body>
+</html>

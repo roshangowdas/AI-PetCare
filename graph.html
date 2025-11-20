@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ai PetCare - Advanced Pet Behavioral Analysis Dashboard</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js"></script>
+    
+    <style>
+        /* --- 1. CSS STYLING (DARK THEME) --- */
+        
+        /* Base Styles - Dark Theme Variables */
+        :root {
+            --primary-color: #00C853; /* Vibrant Green */
+            --secondary-color: #FFEB3B; /* Bright Yellow/Amber */
+            --background-color: #1a1a1a; /* Dark background */
+            --card-background: #2c2c2c; /* Slightly lighter dark for cards */
+            --text-color: #f0f0f0; /* Light text */
+            --light-text-secondary: #bbbbbb; 
+            --border-color: #444; 
+            --border-radius: 12px;
+            --input-bg: #3c3c3c;
+            --input-text: #e0e0e0;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        /* Header & Navigation */
+        header {
+            background-color: #0d0d0d;
+            padding: 15px 30px;
+            box-shadow: 0 4px 8px var(--shadow-color);
+            border-bottom: 1px solid var(--primary-color);
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 1.8em;
+            margin-left: 15px;
+        }
+
+        /* Home Icon Styling */
+        .home-icon {
+            font-size: 2.5em; 
+            color: var(--primary-color);
+            transition: color 0.2s;
+            text-decoration: none;
+        }
+
+        .home-icon:hover {
+            color: var(--secondary-color);
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            max-width: 1200px;
+            margin: 20px auto;
+            padding: 0 20px;
+            gap: 20px;
+            /* Default Desktop Layout */
+            grid-template-areas:
+                "input analysis"
+                "logs analysis"
+                "interpretation interpretation";
+            grid-template-columns: 1fr 1.5fr; /* Input/Logs column is narrower than Analysis/Chart */
+        }
+
+        /* Card Styling */
+        .card {
+            background-color: var(--card-background);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 12px var(--shadow-color);
+            border: 1px solid #333;
+        }
+
+        .card h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        /* Form Styling */
+        #behavior-form label {
+            display: block;
+            margin-top: 10px;
+            /* Removed font-weight: bold; to simplify text in non-bolds mode */
+            color: var(--light-text-secondary);
+        }
+
+        #behavior-form input, 
+        #behavior-form select, 
+        #behavior-form textarea {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1em;
+            background-color: var(--input-bg);
+            color: var(--input-text);
+        }
+        
+        #behavior-form button {
+            background-color: var(--primary-color);
+            color: var(--background-color);
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.1em;
+            margin-top: 20px;
+            width: 100%;
+            transition: background-color 0.3s;
+            /* Removed font-weight: bold; */
+        }
+
+        #behavior-form button:hover {
+            background-color: #00e676;
+        }
+
+        /* Analysis Section Styling */
+        .chart-container {
+            height: 350px; /* Increased height for chart */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #222;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid var(--border-color);
+            padding: 15px;
+        }
+        /* Ensure the canvas fills the container */
+        .chart-container canvas {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .chart-placeholder {
+            color: #666;
+            font-style: italic;
+            text-align: center;
+        }
+
+        .insight {
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            /* Removed font-weight: bold; */
+            margin-top: 15px;
+        }
+
+        /* Log History Styling */
+        #behavior-history {
+            list-style: none;
+            padding: 0;
+            max-height: 300px; /* Limit height for logs to make room for Analysis */
+            overflow-y: auto;
+        }
+
+        #behavior-history li {
+            padding: 12px;
+            border-bottom: 1px dashed #333;
+            font-size: 0.95em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--light-text-secondary);
+        }
+
+        #behavior-history li strong {
+            color: var(--primary-color);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 900px) {
+            .dashboard-grid {
+                grid-template-areas:
+                    "input input"
+                    "analysis analysis"
+                    "logs logs"
+                    "interpretation interpretation";
+                grid-template-columns: 1fr; /* Single column layout on small screens */
+            }
+        }
+    </style>
+</head>
+<body>
+    
+    <header>
+        <div class="header-content">
+            <a href="index.html" class="home-icon" title="Home">
+                <i class="fas fa-paw"></i>
+            </a>
+            <h1>AI PetCare Behavioral Analysis Dashboard</h1>
+        </div>
+    </header>
+
+    <main class="dashboard-grid">
+        <section class="card input-section" style="grid-area: input;">
+            <h2>🐾 Log New Behavior</h2>
+            <form id="behavior-form">
+                <label for="pet-name">Pet:</label>
+                <select id="pet-name" required>
+                    <option value="Buddy">Buddy (Dog)</option>
+                    <option value="Whiskers">Whiskers (Cat)</option>
+                    <option value="Hops">Hops (Rabbit)</option>
+                </select>
+
+                <label for="behavior-type">Behavior Type:</label>
+                <select id="behavior-type" required>
+                    <option value="Aggression">Aggression</option>
+                    <option value="Lethargy">Lethargy</option>
+                    <option value="ExcessiveLicking">Excessive Licking</option>
+                    <option value="Hiding">Hiding/Avoidance</option>
+                    <option value="Vocalization">Excessive Vocalization</option>
+                    <option value="DestructiveChewing">Destructive Chewing</option>
+                    <option value="InappropriateElimination">Inappropriate Elimination</option>
+                </select>
+
+                <label for="severity">Severity (1-5):</label>
+                <input type="number" id="severity" min="1" max="5" value="3" required>
+
+                <label for="duration">Duration (mins):</label>
+                <input type="number" id="duration" min="1" value="5" required>
+                
+                <label for="notes">Contextual Notes:</label>
+                <textarea id="notes" rows="3" placeholder="Time of day, location, presence of other pets/people, specific triggers observed..."></textarea>
+
+                <button type="submit">Log Behavior</button>
+            </form>
+        </section>
+
+        <section class="card analysis-section" style="grid-area: analysis;">
+            <h2>📈 Behavior Trend Analysis</h2>
+            <p>Last Logged Event: <span id="last-event-display">None yet.</span></p>
+            <div class="chart-container">
+                <canvas id="behaviorChart"></canvas>
+            </div>
+            <p class="insight" id="risk-insight">Current Risk Assessment: Low</p>
+        </section>
+
+        <section class="card recent-logs-section" style="grid-area: logs;">
+            <h2>📋 Recent Log History</h2>
+            <ul id="behavior-history">
+                </ul>
+        </section>
+
+        <section class="card interpretation-section" style="grid-area: interpretation;">
+            <h2>🧠 Expert Interpretation</h2>
+            <div id="recommendation-content">
+                <p>Log more data to generate a preliminary professional recommendation.</p>
+            </div>
+        </section>
+    </main>
+
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('behavior-form');
+            const historyList = document.getElementById('behavior-history');
+            const lastEventDisplay = document.getElementById('last-event-display');
+            const riskInsight = document.getElementById('risk-insight');
+            const recommendationContent = document.getElementById('recommendation-content');
+            
+            let behavioralData = [];
+            let behaviorChart; // Variable to hold the Chart.js instance
+
+            // Initial call to set default risk insight styles
+            updateRiskInsightStyles("LOW");
+            initializeChart();
+
+            // --- Chart.js Initialization ---
+            function initializeChart() {
+                const ctx = document.getElementById('behaviorChart').getContext('2d');
+                
+                // Placeholder chart initially
+                behaviorChart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Aggression', 'Lethargy', 'Hiding', 'Vocalization'],
+                        datasets: [{
+                            label: 'Avg Severity (1-5)',
+                            data: [0, 0, 0, 0],
+                            backgroundColor: 'rgba(0, 200, 83, 0.7)', // Primary Color with opacity
+                            borderColor: 'var(--primary-color)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: true,
+                                labels: {
+                                    color: 'var(--text-color)'
+                                }
+                            },
+                            title: {
+                                display: true,
+                                text: 'Average Severity by Behavior Type (Current Pet)',
+                                color: 'var(--light-text-secondary)'
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                max: 5,
+                                title: {
+                                    display: true,
+                                    text: 'Severity',
+                                    color: 'var(--light-text-secondary)'
+                                },
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                ticks: {
+                                    color: 'var(--light-text-secondary)'
+                                }
+                            },
+                            x: {
+                                grid: {
+                                    color: 'rgba(255, 255, 255, 0.1)'
+                                },
+                                ticks: {
+                                    color: 'var(--light-text-secondary)'
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // --- Core Logging Function ---
+            form.addEventListener('submit', function(event) {
+                event.preventDefault();
+
+                // 1. Gather Form Data
+                const petName = document.getElementById('pet-name').value;
+                const behaviorType = document.getElementById('behavior-type').value;
+                const severity = parseInt(document.getElementById('severity').value);
+                const duration = parseInt(document.getElementById('duration').value);
+                const notes = document.getElementById('notes').value;
+                const timestamp = new Date();
+                
+                const newEntry = { 
+                    petName, 
+                    behaviorType, 
+                    severity, 
+                    duration, 
+                    notes, 
+                    timestamp 
+                };
+
+                // 2. Store and Display Data
+                behavioralData.unshift(newEntry);
+                updateLogHistory(newEntry);
+                updateLastEventDisplay(newEntry);
+
+                // 3. Run Advanced Analysis (Simulated)
+                runAdvancedAnalysis();
+                updateChart();
+
+                // 4. Reset Form
+                form.reset();
+                document.getElementById('severity').value = 3;
+                document.getElementById('duration').value = 5;
+            });
+
+            // --- Display Update Functions ---
+            function updateLogHistory(entry) {
+                if (historyList.children.length >= 5) {
+                    historyList.removeChild(historyList.lastElementChild);
+                }
+                
+                const listItem = document.createElement('li');
+                const formattedTime = entry.timestamp.toLocaleTimeString();
+
+                // Replaced <strong> with regular text/divs for non-bold requirement
+                listItem.innerHTML = `
+                    <div>
+                        <span style="color: var(--primary-color);">${entry.petName}: ${entry.behaviorType}</span> 
+                        <span style="font-size: 0.8em; color: #888;">(Sev: ${entry.severity}/5)</span>
+                    </div>
+                    <div>${formattedTime}</div>
+                `;
+                historyList.prepend(listItem);
+            }
+
+            function updateLastEventDisplay(entry) {
+                // Removed <strong> tags
+                lastEventDisplay.innerHTML = `${entry.petName} experienced ${entry.behaviorType} (Severity: ${entry.severity}) at ${entry.timestamp.toLocaleTimeString()}.`;
+            }
+
+            // --- Advanced Analysis Simulation ---
+            function runAdvancedAnalysis() {
+                if (behavioralData.length < 3) {
+                    recommendationContent.innerHTML = "<p>Need at least 3 logs to generate a preliminary professional recommendation.</p>";
+                    riskInsight.innerHTML = "Current Risk Assessment: Low";
+                    updateRiskInsightStyles("LOW");
+                    return;
+                }
+
+                // Calculate weighted score
+                const totalWeightedScore = behavioralData.reduce((sum, entry) => sum + (entry.severity * entry.duration), 0);
+                const averageWeightedScore = totalWeightedScore / behavioralData.length;
+                
+                let riskLevelText;
+                let recommendationHTML;
+                let riskCategory;
+
+                // Determine Risk Level based on score
+                if (averageWeightedScore > 20) {
+                    riskLevelText = "🚨 HIGH";
+                    riskCategory = "HIGH";
+                    recommendationHTML = `
+                        <p>The High weighted score suggests a significant, persistent behavioral change. Consider immediate consultation with a veterinary behaviorist or a full health checkup to rule out underlying medical causes, especially if recent logs include Aggression or Lethargy.</p>
+                        <p><em>Goal: Reduce average weighted score below 10 within 7 days.</em></p>
+                    `;
+                } else if (averageWeightedScore > 10) {
+                    riskLevelText = "⚠️ MODERATE";
+                    riskCategory = "MODERATE";
+                    recommendationHTML = `
+                        <p>The Moderate score indicates a pattern that needs monitoring. Try to isolate and eliminate potential environmental triggers (e.g., loud noises, new furniture, change in schedule). Increase enrichment activities and observe closely.</p>
+                        <p><em>Action Plan: Log context for every event and re-assess in 3 days.</em></p>
+                    `;
+                } else {
+                    riskLevelText = "✅ LOW";
+                    riskCategory = "LOW";
+                    recommendationHTML = `
+                        <p>The Low score is reassuring. Current behaviors appear to be within normal limits or manageable. Continue routine logging to establish a robust baseline. Focus on positive reinforcement.</p>
+                    `;
+                }
+
+                // Update the UI - Removed bolding from riskLevelText as well
+                riskInsight.innerHTML = `Current Risk Assessment: ${riskLevelText}`;
+                updateRiskInsightStyles(riskCategory);
+                recommendationContent.innerHTML = recommendationHTML;
+            }
+
+            // --- Chart Update Function ---
+            function updateChart() {
+                const currentPet = document.getElementById('pet-name').value;
+                const petData = behavioralData.filter(d => d.petName === currentPet);
+
+                const behaviorMap = {}; // { 'BehaviorType': { totalSeverity: N, count: N } }
+
+                petData.forEach(entry => {
+                    const type = entry.behaviorType;
+                    if (!behaviorMap[type]) {
+                        behaviorMap[type] = { totalSeverity: 0, count: 0 };
+                    }
+                    behaviorMap[type].totalSeverity += entry.severity;
+                    behaviorMap[type].count += 1;
+                });
+
+                const labels = Object.keys(behaviorMap);
+                const data = labels.map(type => {
+                    const entry = behaviorMap[type];
+                    return (entry.totalSeverity / entry.count).toFixed(2); // Calculate average severity
+                });
+
+                // Update Chart Data
+                behaviorChart.data.labels = labels;
+                behaviorChart.data.datasets[0].data = data;
+                behaviorChart.options.plugins.title.text = `Average Severity by Behavior Type for ${currentPet}`;
+                behaviorChart.update();
+            }
+
+            // --- Helper for dynamic risk insight styling ---
+            function updateRiskInsightStyles(category) {
+                switch (category) {
+                    case "HIGH":
+                        riskInsight.style.backgroundColor = '#4e0b12';
+                        riskInsight.style.color = '#ff8a80';
+                        riskInsight.style.border = '1px solid #ff1744';
+                        break;
+                    case "MODERATE":
+                        riskInsight.style.backgroundColor = '#4d3b00';
+                        riskInsight.style.color = '#fff176';
+                        riskInsight.style.border = '1px solid #ffd600';
+                        break;
+                    case "LOW":
+                    default:
+                        riskInsight.style.backgroundColor = '#0c381b';
+                        riskInsight.style.color = '#81c784';
+                        riskInsight.style.border = '1px solid #69f0ae';
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
